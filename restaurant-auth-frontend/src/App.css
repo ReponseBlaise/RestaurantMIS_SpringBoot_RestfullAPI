@@ -11,7 +11,7 @@
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 28px;
-  background: linear-gradient(165deg, rgba(248, 251, 255, 0.95) 0%, rgba(238, 248, 236, 0.95) 100%);
+  background: #ffffff;
   box-shadow: 0 20px 45px rgba(26, 54, 93, 0.12);
   animation: fadeUp 450ms ease;
 }

@@ -29,10 +29,7 @@
 
   body {
     @apply m-0 min-h-screen;
-    background:
-      radial-gradient(circle at 12% 12%, rgba(53, 159, 101, 0.25) 0 18%, transparent 24%),
-      radial-gradient(circle at 88% 22%, rgba(14, 95, 126, 0.22) 0 16%, transparent 23%),
-      linear-gradient(180deg, #deefe7 0%, #f1f7f4 100%);
+    background: #ffffff;
   }
 
   #root {
