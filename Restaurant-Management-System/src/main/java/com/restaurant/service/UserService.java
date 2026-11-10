@@ -7,27 +7,33 @@ import com.restaurant.exception.BadRequestException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.model.User;
 import com.restaurant.repository.UserRepository;
+import com.restaurant.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+
 @Service
 @RequiredArgsConstructor
-public class UserService {
+public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
-
-    @Transactional
-    public UserResponse registerUser(UserRequest request) {
-        return createUser(request);
-    }
+    private final JwtUtil jwtUtil;
+    private final PasswordEncoder passwordEncoder;
 
     public UserResponse authenticateUser(LoginRequest request) {
         User user = userRepository.findByUsername(request.getUsername())
             .orElseThrow(() -> new BadRequestException("Invalid username or password"));
 
-        if (!user.getPassword().equals(request.getPassword())) {
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new BadRequestException("Invalid username or password");
         }
 
@@ -35,7 +41,10 @@ public class UserService {
             throw new BadRequestException("User account is inactive");
         }
 
-        return mapToResponse(user);
+        String token = jwtUtil.generateToken(user.getUsername(), user.getRole().name());
+        UserResponse response = mapToResponse(user);
+        response.setToken(token);
+        return response;
     }
 
     @Transactional
@@ -51,7 +60,7 @@ public class UserService {
 
         User user = User.builder()
             .username(request.getUsername())
-            .password(request.getPassword())
+            .password(passwordEncoder.encode(request.getPassword()))
             .fullName(request.getFullName())
             .role(request.getRole())
             .phone(request.getPhone())
@@ -98,6 +107,17 @@ public class UserService {
             throw new ResourceNotFoundException("User not found with id: " + id);
         }
         userRepository.deleteById(id);
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
+        return new org.springframework.security.core.userdetails.User(
+            user.getUsername(),
+            user.getPassword(),
+            Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
+        );
     }
 
     private UserResponse mapToResponse(User user) {
