@@ -9,7 +9,8 @@ import com.restaurant.repository.OrderRepository;
 import com.restaurant.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,8 +28,7 @@ public class DashboardController {
     private final OrderRepository orderRepository;
 
     @GetMapping
-    @PreAuthorize("hasRole('MANAGER')")
-    public ResponseEntity<ApiResponse<DashboardResponse>> getStats() {
+    public ResponseEntity<ApiResponse<DashboardResponse>> getStats(@AuthenticationPrincipal UserDetails userDetails) {
         DashboardResponse stats = new DashboardResponse();
         stats.setTotalUsers(userRepository.count());
         stats.setTotalCustomers(customerRepository.count());
