@@ -17,7 +17,8 @@ function App() {
   const [isAuthLoading, setIsAuthLoading] = useState(false)
   const [currentUser, setCurrentUser] = useState(() => {
     const s = sessionStorage.getItem('authenticatedUser')
-    return s ? JSON.parse(s) : null
+    if (!s) return null
+    try { return JSON.parse(s) } catch { return null }
   })
   const [loginForm, setLoginForm] = useState({ username: '', password: '' })
   const [activePage, setActivePage] = useState('Dashboard')
