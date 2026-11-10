@@ -4,7 +4,8 @@ import { api } from '../api'
 
 const STATUSES = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'DELIVERED', 'CANCELLED']
 
-export default function Orders() {
+export default function Orders({ currentUser }) {
+  const isManager = currentUser?.role === 'MANAGER'
   const [orders, setOrders] = useState([])
   const [customers, setCustomers] = useState([])
   const [menuItems, setMenuItems] = useState([])
@@ -13,8 +14,11 @@ export default function Orders() {
 
   const load = async () => {
     try {
+      const ordersUrl = isManager
+        ? '/api/orders'
+        : `/api/orders/waiter/${currentUser.id}`
       const [o, c, m] = await Promise.all([
-        api('/api/orders'),
+        api(ordersUrl),
         api('/api/customers'),
         api('/api/menu-items'),
       ])
@@ -24,7 +28,9 @@ export default function Orders() {
     } catch (e) { toast.error(e.message) }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    ;(async () => { await load() })()
+  }, [])
 
   const addItem = () => setForm(p => ({ ...p, items: [...p.items, { menuItemId: '', quantity: 1, specialInstructions: '' }] }))
   const removeItem = (i) => setForm(p => ({ ...p, items: p.items.filter((_, idx) => idx !== i) }))
