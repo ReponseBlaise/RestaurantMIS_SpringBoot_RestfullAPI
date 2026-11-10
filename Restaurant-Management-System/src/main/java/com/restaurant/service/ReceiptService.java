@@ -107,7 +107,14 @@ public class ReceiptService {
 
         try (FileWriter writer = new FileWriter(filePath.toFile())) {
             writer.write("========================================\n");
-            writer.write("       RESTAURANT RECEIPT\n");
+            writer.write("         _____  _  __    _   _           \n");
+            writer.write("        |  __ \\(_)|  |  | \\ | |          \n");
+            writer.write("        | |  | |_|  |__|  \\| | ___  ___ \n");
+            writer.write("        | |  | | |  __| . ` |/ _ \\/ __|\n");
+            writer.write("        | |__| | | |  | |\\  | (_) \\__ \\\n");
+            writer.write("        |_____/|_| |_|  |_| \\_|\\___/|___/\n");
+            writer.write("            YUMMY KITCHEN - KIGALI      \n");
+            writer.write("     Near AUCA Gishushu Campus          \n");
             writer.write("========================================\n\n");
             writer.write("Receipt Number: " + receipt.getReceiptNumber() + "\n");
             writer.write("Order Number: " + order.getOrderNumber() + "\n");
