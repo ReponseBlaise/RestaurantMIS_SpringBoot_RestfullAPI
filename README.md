@@ -2,7 +2,7 @@
 ## Spring Boot RESTful API
 
 **Student ID:** 26229  
-**Technology:** Spring Boot 4.0.3, Java 21, PostgreSQL  
+**Technology:** Spring Boot 4.0.3, Java 25, PostgreSQL  
 
 
 ---
@@ -40,7 +40,7 @@ The Restaurant Management System is a comprehensive RESTful API built with Sprin
 
 ### Backend Framework
 - **Spring Boot:** 4.0.3
-- **Java:** 21
+- **Java:** 25
 - **Spring Data JPA:** For database operations
 - **Spring Web:** For RESTful API
 - **Spring Validation:** For input validation
@@ -587,7 +587,7 @@ Delete customer → automatically deletes all addresses
 ## 9. SETUP AND INSTALLATION
 
 ### Prerequisites
-1. Java 21 installed
+1. Java 25 installed
 2. PostgreSQL 12+ running
 3. Maven 3.8+ installed
 
@@ -707,4 +707,3 @@ This Restaurant Management System demonstrates:
 **Student:** 26229  
 **Course:** Web Technology  
 **Assessment:** Mid-Exam Project  
-
