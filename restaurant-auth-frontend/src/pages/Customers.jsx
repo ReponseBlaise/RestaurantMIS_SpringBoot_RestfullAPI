@@ -17,7 +17,9 @@ export default function Customers() {
     } catch (e) { toast.error(e.message) }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    ;(async () => { await load() })()
+  }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()

@@ -14,7 +14,9 @@ export default function Locations() {
     try { const d = await api('/api/locations'); setLocations(d) } catch (e) { toast.error(e.message) }
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    ;(async () => { await load() })()
+  }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault(); setLoading(true)

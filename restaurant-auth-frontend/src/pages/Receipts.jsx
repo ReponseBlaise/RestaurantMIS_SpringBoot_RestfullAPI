@@ -12,7 +12,9 @@ export default function Receipts() {
     try { const d = await api('/api/orders'); setOrders(d.content ?? d) } catch (e) { toast.error(e.message) }
   }
 
-  useEffect(() => { loadOrders() }, [])
+  useEffect(() => {
+    ;(async () => { await loadOrders() })()
+  }, [])
 
   const generate = async (e) => {
     e.preventDefault()
