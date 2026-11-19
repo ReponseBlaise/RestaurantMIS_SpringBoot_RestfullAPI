@@ -2,7 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.dto.response.ApiResponse;
 import com.restaurant.dto.response.ReceiptResponse;
-import com.restaurant.service.ReceiptService;
+import com.restaurant.service.OrderReceiptService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -15,25 +15,25 @@ import java.io.IOException;
 @RequestMapping("/api/receipts")
 @RequiredArgsConstructor
 public class ReceiptController {
-    private final ReceiptService receiptService;
+    private final OrderReceiptService orderReceiptService;
 
     @PostMapping("/order/{orderId}")
     public ResponseEntity<ApiResponse<ReceiptResponse>> generateReceipt(
             @PathVariable Long orderId,
             @RequestHeader("X-User-Id") Long cashierId) {
-        ReceiptResponse response = receiptService.generateReceipt(orderId, cashierId);
+        ReceiptResponse response = orderReceiptService.generateReceipt(orderId, cashierId);
         return new ResponseEntity<>(ApiResponse.success("Receipt generated successfully", response), HttpStatus.CREATED);
     }
 
     @GetMapping("/order/{orderId}")
     public ResponseEntity<ApiResponse<ReceiptResponse>> getReceiptByOrderId(@PathVariable Long orderId) {
-        ReceiptResponse response = receiptService.getReceiptByOrderId(orderId);
+        ReceiptResponse response = orderReceiptService.getReceiptByOrderId(orderId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/{receiptId}/download")
     public ResponseEntity<byte[]> downloadReceipt(@PathVariable Long receiptId) throws IOException {
-        byte[] receiptData = receiptService.downloadReceipt(receiptId);
+        byte[] receiptData = orderReceiptService.downloadReceipt(receiptId);
         
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.TEXT_PLAIN);
