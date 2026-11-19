@@ -36,8 +36,8 @@ public class ReceiptController {
         byte[] receiptData = orderReceiptService.downloadReceipt(receiptId);
         
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.TEXT_PLAIN);
-        headers.setContentDispositionFormData("attachment", "receipt-" + receiptId + ".txt");
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "receipt-" + receiptId + ".pdf");
         
         return new ResponseEntity<>(receiptData, headers, HttpStatus.OK);
     }
