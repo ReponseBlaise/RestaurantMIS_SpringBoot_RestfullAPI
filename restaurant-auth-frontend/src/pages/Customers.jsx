@@ -4,7 +4,8 @@ import { api } from '../api'
 
 const empty = { name: '', phone: '', email: '', streetAddress: '' }
 
-export default function Customers() {
+export default function Customers({ currentUser }) {
+  const isManager = currentUser?.role === 'MANAGER'
   const [customers, setCustomers] = useState([])
   const [form, setForm] = useState(empty)
   const [editId, setEditId] = useState(null)
@@ -53,6 +54,7 @@ export default function Customers() {
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-emerald-950">Customers</h2>
 
+      {isManager && (
       <form onSubmit={handleSubmit} className="grid gap-3 rounded-2xl border border-emerald-200 bg-white p-5 sm:grid-cols-2">
         <input placeholder="Full Name *" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} className="input" required />
         <input placeholder="Phone (+250...)" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} className="input" required />
@@ -61,9 +63,9 @@ export default function Customers() {
         <div className="flex gap-2 sm:col-span-2">
           <button type="submit" disabled={loading} className="btn-primary">{editId ? 'Update' : 'Add Customer'}</button>
           {editId && <button type="button" onClick={() => { setEditId(null); setForm(empty) }} className="btn-secondary">Cancel</button>}
-        </div>
-      </form>
-
+          </div>
+        </form>
+      )}
       <div className="overflow-x-auto rounded-2xl border border-emerald-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-emerald-50 text-emerald-900">
@@ -78,8 +80,12 @@ export default function Customers() {
                 <td className="px-4 py-3">{c.streetAddress ?? '—'}</td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2">
-                    <button onClick={() => startEdit(c)} className="btn-xs-secondary">Edit</button>
-                    <button onClick={() => handleDelete(c.id)} className="btn-xs-danger">Delete</button>
+                    {isManager && (
+                      <>
+                        <button onClick={() => startEdit(c)} className="btn-xs-secondary">Edit</button>
+                        <button onClick={() => handleDelete(c.id)} className="btn-xs-danger">Delete</button>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>
