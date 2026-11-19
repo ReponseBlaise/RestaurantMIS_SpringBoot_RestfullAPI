@@ -39,8 +39,23 @@ export default function Receipts() {
     } catch (e) { toast.error(e.message) }
   }
 
-  const download = (receiptId) => {
-    window.open(`/api/receipts/${receiptId}/download`, '_blank')
+  const download = async (receiptId) => {
+    try {
+      const token = sessionStorage.getItem('token')
+      const res = await fetch(`/api/receipts/${receiptId}/download`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      })
+      if (!res.ok) throw new Error('Download failed')
+      const blob = await res.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `receipt-${receiptId}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      window.URL.revokeObjectURL(url)
+    } catch (e) { toast.error(e.message) }
   }
 
   return (
