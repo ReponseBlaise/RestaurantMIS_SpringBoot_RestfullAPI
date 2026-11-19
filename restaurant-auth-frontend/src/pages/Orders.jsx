@@ -14,7 +14,7 @@ export default function Orders({ currentUser }) {
 
   const load = async () => {
     try {
-      const ordersUrl = isManager
+      const ordersUrl = (isManager || currentUser?.role === 'CASHIER')
         ? '/api/orders'
         : `/api/orders/waiter/${currentUser.id}`
       const [o, c, m] = await Promise.all([
@@ -57,6 +57,13 @@ export default function Orders({ currentUser }) {
     try {
       await api(`/api/orders/${id}/status?status=${status}`, { method: 'PUT' })
       toast.success('Status updated'); load()
+    } catch (e) { toast.error(e.message) }
+  }
+
+  const markPaid = async (id) => {
+    try {
+      await api(`/api/orders/${id}/payment-status?paymentStatus=PAID`, { method: 'PATCH' })
+      toast.success('Marked as paid'); load()
     } catch (e) { toast.error(e.message) }
   }
 
@@ -108,9 +115,14 @@ export default function Orders({ currentUser }) {
                 <td className="px-4 py-3"><span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">{o.status}</span></td>
                 <td className="px-4 py-3">{new Date(o.orderDate).toLocaleDateString()}</td>
                 <td className="px-4 py-3">
-                  <select defaultValue={o.status} onChange={e => updateStatus(o.id, e.target.value)} className="input py-1 text-xs">
-                    {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-                  </select>
+                  <div className="flex gap-2">
+                    <select defaultValue={o.status} onChange={e => updateStatus(o.id, e.target.value)} className="input py-1 text-xs">
+                      {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                    {(isManager || currentUser?.role === 'CASHIER') && (
+                      <button onClick={() => markPaid(o.id)} className="btn-xs-secondary text-xs">Mark Paid</button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
