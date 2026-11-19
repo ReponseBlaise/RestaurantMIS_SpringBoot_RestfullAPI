@@ -4,7 +4,7 @@ import com.restaurant.dto.request.OrderRequest;
 import com.restaurant.dto.response.ApiResponse;
 import com.restaurant.dto.response.OrderResponse;
 import com.restaurant.model.Order;
-import com.restaurant.service.OrderService;
+import com.restaurant.service.OrderReceiptService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,19 +19,19 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
 public class OrderController {
-    private final OrderService orderService;
+    private final OrderReceiptService orderReceiptService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<OrderResponse>> createOrder(
             @Valid @RequestBody OrderRequest request,
             @RequestHeader("X-User-Id") Long waiterId) {
-        OrderResponse response = orderService.createOrder(request, waiterId);
+        OrderResponse response = orderReceiptService.createOrder(request, waiterId);
         return new ResponseEntity<>(ApiResponse.success("Order created successfully", response), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<OrderResponse>> getOrderById(@PathVariable Long id) {
-        OrderResponse response = orderService.getOrderById(id);
+        OrderResponse response = orderReceiptService.getOrderById(id);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
@@ -46,7 +46,7 @@ public class OrderController {
             Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
         
-        Page<OrderResponse> orders = orderService.getAllOrders(pageable);
+        Page<OrderResponse> orders = orderReceiptService.getAllOrders(pageable);
         return ResponseEntity.ok(ApiResponse.success(orders));
     }
 
@@ -62,7 +62,7 @@ public class OrderController {
             Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
         
-        Page<OrderResponse> orders = orderService.getOrdersByWaiterId(waiterId, pageable);
+        Page<OrderResponse> orders = orderReceiptService.getOrdersByWaiterId(waiterId, pageable);
         return ResponseEntity.ok(ApiResponse.success(orders));
     }
 
@@ -70,7 +70,7 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> updateOrderStatus(
             @PathVariable Long id,
             @RequestParam Order.OrderStatus status) {
-        OrderResponse response = orderService.updateOrderStatus(id, status);
+        OrderResponse response = orderReceiptService.updateOrderStatus(id, status);
         return ResponseEntity.ok(ApiResponse.success("Order status updated successfully", response));
     }
 }
