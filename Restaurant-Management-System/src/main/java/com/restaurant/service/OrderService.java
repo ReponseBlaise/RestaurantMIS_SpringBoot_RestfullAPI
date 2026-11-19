@@ -33,8 +33,8 @@ public class OrderService {
         User waiter = userRepository.findById(waiterId)
             .orElseThrow(() -> new ResourceNotFoundException("Waiter not found"));
 
-        if (waiter.getRole() != User.UserRole.WAITER) {
-            throw new BadRequestException("Only waiters can create orders");
+        if (waiter.getRole() != User.UserRole.WAITER && waiter.getRole() != User.UserRole.MANAGER) {
+            throw new BadRequestException("Only waiters and managers can create orders");
         }
 
         String orderNumber = generateOrderNumber();
