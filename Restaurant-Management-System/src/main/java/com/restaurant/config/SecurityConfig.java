@@ -16,6 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import org.springframework.http.HttpMethod;
+
 import java.util.List;
 
 @Configuration
@@ -33,8 +35,16 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/users/login").permitAll()
-                .requestMatchers("/api/users").hasRole("MANAGER")
+                // Manager has full control over all admin resources
                 .requestMatchers("/api/users/**").hasRole("MANAGER")
+                .requestMatchers("/api/customers/**").hasRole("MANAGER")
+                .requestMatchers("/api/menu-items/**").hasRole("MANAGER")
+                .requestMatchers(HttpMethod.GET, "/api/menu-items/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
+                .requestMatchers("/api/locations/**").hasRole("MANAGER")
+                .requestMatchers("/api/dashboard/**").hasRole("MANAGER")
+                // Operational endpoints accessible to relevant staff and manager
+                .requestMatchers("/api/orders/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
+                .requestMatchers("/api/receipts/**").hasAnyRole("MANAGER", "CASHIER")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
