@@ -3,7 +3,9 @@ import { toast } from 'react-toastify'
 import { api } from '../api'
 import { FaUsers, FaUserFriends, FaUtensils, FaShoppingBag, FaClock, FaMoneyBill } from 'react-icons/fa'
 
-export default function Dashboard({ onNavigate }) {
+export default function Dashboard({ onNavigate, currentUser }) {
+  const isManager = currentUser?.role === 'MANAGER'
+  const isCashier = currentUser?.role === 'CASHIER'
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalCustomers: 0,
@@ -43,12 +45,12 @@ export default function Dashboard({ onNavigate }) {
       <div className="rounded-2xl border border-emerald-200 bg-white p-6">
         <h3 className="text-lg font-semibold text-emerald-950 mb-4">Quick Actions</h3>
         <div className="grid gap-3 sm:grid-cols-3">
-          <button onClick={() => onNavigate('Users')} className="btn-primary">Manage Users</button>
+          {isManager && <button onClick={() => onNavigate('Users')} className="btn-primary">Manage Users</button>}
           <button onClick={() => onNavigate('Menu')} className="btn-secondary">Manage Menu</button>
           <button onClick={() => onNavigate('Orders')} className="btn-secondary">View Orders</button>
           <button onClick={() => onNavigate('Customers')} className="btn-secondary">View Customers</button>
-          <button onClick={() => onNavigate('Receipts')} className="btn-secondary">View Receipts</button>
-          <button onClick={() => onNavigate('Locations')} className="btn-secondary">Manage Locations</button>
+          {(isManager || isCashier) && <button onClick={() => onNavigate('Receipts')} className="btn-secondary">View Receipts</button>}
+          {isManager && <button onClick={() => onNavigate('Locations')} className="btn-secondary">Manage Locations</button>}
         </div>
       </div>
     </div>
