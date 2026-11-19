@@ -35,15 +35,14 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/users/login").permitAll()
-                // Manager has full control over all admin resources
                 .requestMatchers("/api/users/**").hasRole("MANAGER")
-                .requestMatchers("/api/customers/**").hasRole("MANAGER")
-                .requestMatchers("/api/menu-items/**").hasRole("MANAGER")
                 .requestMatchers(HttpMethod.GET, "/api/menu-items/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
+                .requestMatchers("/api/menu-items/**").hasRole("MANAGER")
+                .requestMatchers(HttpMethod.GET, "/api/customers/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
+                .requestMatchers("/api/customers/**").hasRole("MANAGER")
                 .requestMatchers("/api/locations/**").hasRole("MANAGER")
-                .requestMatchers("/api/dashboard/**").hasRole("MANAGER")
+                .requestMatchers("/api/dashboard/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
                 .requestMatchers("/api/employees/**").hasRole("MANAGER")
-                // Operational endpoints accessible to relevant staff and manager
                 .requestMatchers("/api/orders/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
                 .requestMatchers("/api/receipts/**").hasAnyRole("MANAGER", "CASHIER")
                 .anyRequest().authenticated()
