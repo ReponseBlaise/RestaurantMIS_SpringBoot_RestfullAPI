@@ -1,6 +1,7 @@
 const BASE = ''
 
 export function parseError(payload) {
+  if (typeof payload === 'string') return payload || 'Request failed'
   if (payload?.errors) {
     return Object.values(payload.errors).join(', ')
   }
@@ -20,8 +21,12 @@ function getStoredUser() {
   } catch { return null }
 }
 
-function safeJson(res) {
-  try { return res.json() } catch { return {} }
+async function safeBody(res) {
+  const contentType = res.headers.get('content-type') || ''
+  if (contentType.includes('application/json')) {
+    try { return await res.json() } catch { return {} }
+  }
+  try { return await res.text() } catch { return '' }
 }
 
 export async function api(path, options = {}) {
@@ -32,7 +37,7 @@ export async function api(path, options = {}) {
   if (token) headers['Authorization'] = `Bearer ${token}`
 
   const res = await fetch(`${BASE}${path}`, { ...options, headers })
-  const payload = await safeJson(res)
+  const payload = await safeBody(res)
   if (!res.ok) throw new Error(parseError(payload))
   return payload?.data ?? payload
 }
