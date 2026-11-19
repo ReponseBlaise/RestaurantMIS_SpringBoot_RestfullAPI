@@ -70,7 +70,7 @@ public class Order {
     private List<OrderStatusHistory> statusHistory = new ArrayList<>();
 
     public enum OrderStatus {
-        PENDING, CONFIRMED, PREPARING, READY, SERVED, PAID
+        PENDING, CONFIRMED, PREPARING, READY, DELIVERED, SERVED, PAID, CANCELLED
     }
 
     public enum PaymentMethod {
