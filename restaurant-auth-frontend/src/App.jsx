@@ -37,7 +37,13 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: loginForm.username.trim(), password: loginForm.password }),
       })
-      const payload = await res.json()
+      const contentType = res.headers.get('content-type') || ''
+      let payload
+      if (contentType.includes('application/json')) {
+        try { payload = await res.json() } catch { payload = {} }
+      } else {
+        payload = await res.text()
+      }
       if (!res.ok) throw new Error(parseError(payload))
       const user = unwrap(payload)
       setCurrentUser(user)
