@@ -12,4 +12,6 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
     boolean existsByOrderId(Long orderId);
     
     boolean existsByReceiptNumber(String receiptNumber);
+    
+    Long countByGeneratedById(Long generatedById);
 }

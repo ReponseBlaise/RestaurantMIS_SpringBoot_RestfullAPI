@@ -24,6 +24,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     
     Long countByStatus(Order.OrderStatus status);
     
+    Long countByWaiterId(Long waiterId);
+    
+    Long countByWaiterIdAndStatus(Long waiterId, Order.OrderStatus status);
+    
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.waiter.id = :waiterId AND o.paymentStatus = com.restaurant.model.Order.PaymentStatus.PAID")
+    BigDecimal sumRevenueByWaiterId(@Param("waiterId") Long waiterId);
+    
     @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.paymentStatus = com.restaurant.model.Order.PaymentStatus.PAID")
     BigDecimal sumTotalRevenue();
 }
