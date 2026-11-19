@@ -9,7 +9,8 @@ import Receipts from './pages/Receipts'
 import Locations from './pages/Locations'
 import Users from './pages/Users'
 
-const MANAGER_ONLY = ['Dashboard', 'Users', 'Locations', 'Receipts']
+const MANAGER_ONLY = ['Users', 'Locations']
+const CASHIER_AND_MANAGER = ['Receipts']
 
 const NAV = ['Dashboard', 'Orders', 'Menu', 'Customers', 'Receipts', 'Locations', 'Users']
 
@@ -24,7 +25,12 @@ function App() {
   const [activePage, setActivePage] = useState('Dashboard')
 
   const isManager = currentUser?.role === 'MANAGER'
-  const visibleNav = NAV.filter(n => !MANAGER_ONLY.includes(n) || isManager)
+  const isCashier = currentUser?.role === 'CASHIER'
+  const visibleNav = NAV.filter(n => {
+    if (MANAGER_ONLY.includes(n)) return isManager
+    if (CASHIER_AND_MANAGER.includes(n)) return isManager || isCashier
+    return true
+  })
 
   const unwrap = (payload) => (payload && 'data' in payload ? payload.data : payload)
 
@@ -89,7 +95,7 @@ function App() {
     Customers: <Customers currentUser={currentUser} />,
     Receipts: <Receipts currentUser={currentUser} />,
     Locations: <Locations currentUser={currentUser} />,
-    Dashboard: <Dashboard onNavigate={setActivePage} />,
+    Dashboard: <Dashboard onNavigate={setActivePage} currentUser={currentUser} />,
     Users: <Users currentUser={currentUser} />
   }
 
