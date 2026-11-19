@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/menu-items/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
                 .requestMatchers("/api/locations/**").hasRole("MANAGER")
                 .requestMatchers("/api/dashboard/**").hasRole("MANAGER")
+                .requestMatchers("/api/employees/**").hasRole("MANAGER")
                 // Operational endpoints accessible to relevant staff and manager
                 .requestMatchers("/api/orders/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
                 .requestMatchers("/api/receipts/**").hasAnyRole("MANAGER", "CASHIER")
