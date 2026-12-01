@@ -36,10 +36,12 @@ public class Customer {
     private String streetAddress;
 
     @Column(name = "created_at")
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     // One-to-Many: Customer can place multiple orders
     @JsonIgnore
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
+    @Builder.Default
     private List<Order> orders = new ArrayList<>();
 }
