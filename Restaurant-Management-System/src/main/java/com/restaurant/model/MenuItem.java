@@ -33,12 +33,15 @@ public class MenuItem {
     private String category; // Main Course, Appetizer, Beverage, Dessert
 
     @Column(name = "is_available")
+    @Builder.Default
     private Boolean isAvailable = true;
 
     @Column(name = "preparation_time")
+    @Builder.Default
     private Integer preparationTime = 15; // in minutes
 
     @Column(name = "created_at")
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     // One-to-Many: MenuItem can be in multiple order items
@@ -48,5 +51,6 @@ public class MenuItem {
 
     @JsonIgnore
     @ManyToMany(mappedBy = "menuItems")
+    @Builder.Default
     private Set<MealDeal> mealDeals = new HashSet<>();
 }
