@@ -36,13 +36,16 @@ public class Order {
     private Integer tableNumber;
 
     @Column(name = "order_date")
+    @Builder.Default
     private LocalDateTime orderDate = LocalDateTime.now();
 
     @Column(name = "total_amount", precision = 10, scale = 2)
+    @Builder.Default
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)
+    @Builder.Default
     private OrderStatus status = OrderStatus.PENDING;
 
     @Enumerated(EnumType.STRING)
@@ -51,14 +54,17 @@ public class Order {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_status", length = 20)
+    @Builder.Default
     private PaymentStatus paymentStatus = PaymentStatus.PENDING;
 
     @Column(name = "created_at")
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     // One-to-Many: Order contains multiple order items
     @JsonIgnore
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
     private List<OrderItem> orderItems = new ArrayList<>();
 
     @JsonIgnore
@@ -67,6 +73,7 @@ public class Order {
 
     @JsonIgnore
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @Builder.Default
     private List<OrderStatusHistory> statusHistory = new ArrayList<>();
 
     public enum OrderStatus {
