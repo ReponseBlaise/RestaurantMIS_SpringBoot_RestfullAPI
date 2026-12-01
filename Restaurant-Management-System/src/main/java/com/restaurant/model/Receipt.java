@@ -33,6 +33,7 @@ public class Receipt {
     private String pdfPath;
 
     @Column(name = "generated_at")
+    @Builder.Default
     private LocalDateTime generatedAt = LocalDateTime.now();
 
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
