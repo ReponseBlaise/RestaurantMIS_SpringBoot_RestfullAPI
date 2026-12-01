@@ -29,9 +29,11 @@ public class MealDeal {
     private BigDecimal dealPrice; // Discounted price in RWF
 
     @Column(name = "is_active")
+    @Builder.Default
     private Boolean isActive = true;
 
     @Column(name = "created_at")
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @JsonIgnore
@@ -41,5 +43,6 @@ public class MealDeal {
         joinColumns = @JoinColumn(name = "meal_deal_id"),
         inverseJoinColumns = @JoinColumn(name = "menu_item_id")
     )
+    @Builder.Default
     private Set<MenuItem> menuItems = new HashSet<>();
 }
