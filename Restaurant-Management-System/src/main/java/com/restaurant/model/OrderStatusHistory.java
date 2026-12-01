@@ -29,6 +29,7 @@ public class OrderStatusHistory {
     private User changedBy;
 
     @Column(name = "changed_at")
+    @Builder.Default
     private LocalDateTime changedAt = LocalDateTime.now();
 
     @Column(columnDefinition = "TEXT")
