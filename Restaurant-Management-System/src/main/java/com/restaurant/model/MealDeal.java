@@ -10,13 +10,16 @@ import java.util.Set;
 
 @Entity
 @Table(name = "meal_deals")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class MealDeal {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false, length = 100)
@@ -37,6 +40,7 @@ public class MealDeal {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @JsonIgnore
+    @ToString.Exclude
     @ManyToMany
     @JoinTable(
         name = "meal_deal_items",
