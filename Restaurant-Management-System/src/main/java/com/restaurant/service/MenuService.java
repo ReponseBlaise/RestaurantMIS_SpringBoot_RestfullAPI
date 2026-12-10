@@ -25,7 +25,7 @@ public class MenuService {
     @Transactional
     public MenuItem createMenuItem(MenuItemRequest request) {
         if (menuItemRepository.existsByName(request.getName())) {
-            throw new BadRequestException("Menu item with this name already exists");
+            throw new BadRequestException("A menu item with that name already exists.");
         }
 
         MenuItem menuItem = MenuItem.builder()
@@ -42,7 +42,7 @@ public class MenuService {
 
     public MenuItem getMenuItemById(Long id) {
         return menuItemRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Menu item not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Menu item not found. It may have been removed."));
     }
 
     public Page<MenuItem> getAllMenuItems(Pageable pageable) {
@@ -70,7 +70,7 @@ public class MenuService {
     @Transactional
     public void deleteMenuItem(Long id) {
         if (!menuItemRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Menu item not found");
+            throw new ResourceNotFoundException("Menu item not found. It may have been removed.");
         }
         menuItemRepository.deleteById(id);
     }
@@ -79,7 +79,7 @@ public class MenuService {
     @Transactional
     public MealDeal createMealDeal(MealDealRequest request) {
         if (mealDealRepository.existsByName(request.getName())) {
-            throw new BadRequestException("Meal deal with this name already exists");
+            throw new BadRequestException("A meal deal with that name already exists.");
         }
 
         Set<MenuItem> menuItems = new HashSet<>();
@@ -101,7 +101,7 @@ public class MenuService {
 
     public MealDeal getMealDealById(Long id) {
         return mealDealRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Meal deal not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Meal deal not found. It may have been removed."));
     }
 
     public Page<MealDeal> getAllMealDeals(Pageable pageable) {

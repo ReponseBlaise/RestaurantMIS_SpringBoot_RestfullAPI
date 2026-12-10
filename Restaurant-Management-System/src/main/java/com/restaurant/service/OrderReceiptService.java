@@ -65,13 +65,13 @@ public class OrderReceiptService {
     @Transactional
     public OrderResponse createOrder(OrderRequest request, Long waiterId) {
         Customer customer = customerRepository.findById(request.getCustomerId())
-            .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Customer not found. Please check the customer ID."));
 
         User waiter = userRepository.findById(waiterId)
-            .orElseThrow(() -> new ResourceNotFoundException("Waiter not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Staff member not found. Please check the user ID."));
 
         if (waiter.getRole() != User.UserRole.WAITER && waiter.getRole() != User.UserRole.MANAGER) {
-            throw new BadRequestException("Only waiters and managers can create orders");
+            throw new BadRequestException("Only waiters and managers are allowed to create orders.");
         }
 
         String orderNumber = generateOrderNumber();
@@ -94,10 +94,10 @@ public class OrderReceiptService {
 
         for (OrderRequest.OrderItemRequest itemRequest : request.getItems()) {
             MenuItem menuItem = menuItemRepository.findById(itemRequest.getMenuItemId())
-                .orElseThrow(() -> new ResourceNotFoundException("Menu item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Menu item not found. It may have been removed from the menu."));
 
             if (!menuItem.getIsAvailable()) {
-                throw new BadRequestException("Menu item " + menuItem.getName() + " is not available");
+                throw new BadRequestException("'" + menuItem.getName() + "' is currently unavailable. Please remove it from the order.");
             }
 
             BigDecimal subtotal = menuItem.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQuantity()));
@@ -124,7 +124,7 @@ public class OrderReceiptService {
 
     public OrderResponse getOrderById(Long id) {
         Order order = orderRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
         List<OrderItem> orderItems = orderItemRepository.findByOrderId(id);
         return mapToResponse(order, orderItems);
     }
@@ -146,7 +146,7 @@ public class OrderReceiptService {
     @Transactional
     public OrderResponse updateOrderStatus(Long id, Order.OrderStatus status) {
         Order order = orderRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
 
         order.setStatus(status);
         order = orderRepository.save(order);
@@ -158,7 +158,7 @@ public class OrderReceiptService {
     @Transactional
     public OrderResponse updatePaymentStatus(Long id, Order.PaymentStatus paymentStatus) {
         Order order = orderRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
 
         order.setPaymentStatus(paymentStatus);
         order = orderRepository.save(order);
@@ -170,21 +170,21 @@ public class OrderReceiptService {
     @Transactional
     public ReceiptResponse generateReceipt(Long orderId, Long cashierId) {
         if (receiptRepository.existsByOrderId(orderId)) {
-            throw new BadRequestException("Receipt already exists for this order");
+            throw new BadRequestException("A receipt has already been generated for this order.");
         }
 
         Order order = orderRepository.findById(orderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
 
         User cashier = userRepository.findById(cashierId)
-            .orElseThrow(() -> new ResourceNotFoundException("Cashier not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Staff member not found. Please check the user ID."));
 
         if (cashier.getRole() != User.UserRole.CASHIER && cashier.getRole() != User.UserRole.MANAGER) {
-            throw new BadRequestException("Only cashiers and managers can generate receipts");
+            throw new BadRequestException("Only cashiers and managers are allowed to generate receipts.");
         }
 
         if (order.getPaymentStatus() != Order.PaymentStatus.PAID) {
-            throw new BadRequestException("Order must be paid before generating receipt");
+            throw new BadRequestException("This order has not been marked as paid yet. Please update the payment status first.");
         }
 
         String receiptNumber = generateReceiptNumber();
@@ -214,13 +214,13 @@ public class OrderReceiptService {
 
     public ReceiptResponse getReceiptByOrderId(Long orderId) {
         Receipt receipt = receiptRepository.findByOrderId(orderId)
-            .orElseThrow(() -> new ResourceNotFoundException("Receipt not found for this order"));
+            .orElseThrow(() -> new ResourceNotFoundException("No receipt found for this order."));
         return mapToResponse(receipt);
     }
 
     public byte[] downloadReceipt(Long receiptId) throws IOException {
         Receipt receipt = receiptRepository.findById(receiptId)
-            .orElseThrow(() -> new ResourceNotFoundException("Receipt not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Receipt not found. It may have been deleted."));
 
         Path path = Paths.get(receipt.getPdfPath());
         return Files.readAllBytes(path);

@@ -23,16 +23,16 @@ public class CustomerService {
     @Transactional
     public Customer createCustomer(CustomerRequest request) {
         if (customerRepository.existsByPhone(request.getPhone())) {
-            throw new BadRequestException("Phone number already exists");
+            throw new BadRequestException("A customer with that phone number already exists.");
         }
 
         Location village = null;
         if (request.getVillageId() != null) {
             village = locationRepository.findById(request.getVillageId())
-                .orElseThrow(() -> new ResourceNotFoundException("Village not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("The selected village location was not found."));
 
             if (village.getType() != Location.LocationType.VILLAGE) {
-                throw new BadRequestException("Location must be a VILLAGE");
+                throw new BadRequestException("The selected location must be a village-level location.");
             }
         }
 
@@ -49,7 +49,7 @@ public class CustomerService {
 
     public Customer getCustomerById(Long id) {
         return customerRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Customer not found. They may have been deleted or the ID is incorrect."));
     }
 
     public Page<Customer> getAllCustomers(Pageable pageable) {
@@ -87,16 +87,16 @@ public class CustomerService {
 
         if (!customer.getPhone().equals(request.getPhone()) && 
             customerRepository.existsByPhone(request.getPhone())) {
-            throw new BadRequestException("Phone number already exists");
+            throw new BadRequestException("A customer with that phone number already exists.");
         }
 
         Location village = null;
         if (request.getVillageId() != null) {
             village = locationRepository.findById(request.getVillageId())
-                .orElseThrow(() -> new ResourceNotFoundException("Village not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("The selected village location was not found."));
 
             if (village.getType() != Location.LocationType.VILLAGE) {
-                throw new BadRequestException("Location must be a VILLAGE");
+                throw new BadRequestException("The selected location must be a village-level location.");
             }
         }
 
@@ -112,7 +112,7 @@ public class CustomerService {
     @Transactional
     public void deleteCustomer(Long id) {
         if (!customerRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Customer not found with id: " + id);
+            throw new ResourceNotFoundException("Customer not found. They may have been deleted or the ID is incorrect.");
         }
         customerRepository.deleteById(id);
     }

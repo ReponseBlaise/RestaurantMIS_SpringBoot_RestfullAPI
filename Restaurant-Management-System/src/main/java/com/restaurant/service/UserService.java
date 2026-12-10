@@ -38,7 +38,7 @@ public class UserService implements UserDetailsService {
         }
 
         if (Boolean.FALSE.equals(user.getIsActive())) {
-            throw new BadRequestException("User account is inactive");
+            throw new BadRequestException("Your account has been deactivated. Please contact your manager.");
         }
 
         String token = jwtUtil.generateToken(user.getUsername(), user.getRole().name());
@@ -51,11 +51,11 @@ public class UserService implements UserDetailsService {
     public UserResponse createUser(UserRequest request) {
         // Use existsBy method to check if username already exists
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new BadRequestException("Username already exists");
+            throw new BadRequestException("That username is already taken. Please choose a different one.");
         }
         
         if (request.getEmail() != null && userRepository.existsByEmail(request.getEmail())) {
-            throw new BadRequestException("Email already exists");
+            throw new BadRequestException("An account with that email address already exists.");
         }
 
         User user = User.builder()
@@ -74,7 +74,7 @@ public class UserService implements UserDetailsService {
 
     public UserResponse getUserById(Long id) {
         User user = userRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("User not found. They may have been deleted or the ID is incorrect."));
         return mapToResponse(user);
     }
 
@@ -85,11 +85,11 @@ public class UserService implements UserDetailsService {
     @Transactional
     public UserResponse updateUser(Long id, UserRequest request) {
         User user = userRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("User not found. They may have been deleted or the ID is incorrect."));
 
         if (!user.getUsername().equals(request.getUsername()) && 
             userRepository.existsByUsername(request.getUsername())) {
-            throw new BadRequestException("Username already exists");
+            throw new BadRequestException("That username is already taken. Please choose a different one.");
         }
 
         user.setFullName(request.getFullName());
@@ -104,7 +104,7 @@ public class UserService implements UserDetailsService {
     @Transactional
     public void deleteUser(Long id) {
         if (!userRepository.existsById(id)) {
-            throw new ResourceNotFoundException("User not found with id: " + id);
+            throw new ResourceNotFoundException("User not found. They may have been deleted or the ID is incorrect.");
         }
         userRepository.deleteById(id);
     }
