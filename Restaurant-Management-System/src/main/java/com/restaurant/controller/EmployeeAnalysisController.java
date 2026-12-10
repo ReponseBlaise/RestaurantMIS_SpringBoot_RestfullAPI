@@ -20,6 +20,12 @@ public class EmployeeAnalysisController {
 
     private final EmployeeAnalysisService employeeAnalysisService;
 
+    @GetMapping
+    public ResponseEntity<List<EmployeeAnalysisDto>> getAllEmployees() {
+        List<EmployeeAnalysisDto> analysis = employeeAnalysisService.analyzeAllEmployees();
+        return ResponseEntity.ok(analysis);
+    }
+
     @GetMapping("/analysis")
     public ResponseEntity<List<EmployeeAnalysisDto>> getAllEmployeeAnalysis() {
         List<EmployeeAnalysisDto> analysis = employeeAnalysisService.analyzeAllEmployees();
