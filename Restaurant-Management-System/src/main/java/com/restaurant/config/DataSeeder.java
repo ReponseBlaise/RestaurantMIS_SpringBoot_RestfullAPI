@@ -20,18 +20,9 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        User admin = userRepository.findByUsername("admin").orElseGet(() -> User.builder()
-            .username("admin")
-            .fullName("Yummy Kitchen Manager")
-            .role(User.UserRole.MANAGER)
-            .phone("+250781234567")
-            .email("admin@yummykitchen.rw")
-            .isActive(true)
-            .build());
-        admin.setPassword(passwordEncoder.encode("admin123"));
-        admin.setRole(User.UserRole.MANAGER);
-        admin.setIsActive(true);
-        userRepository.save(admin);
+        seedUser("manager", "Yummy Kitchen Manager", User.UserRole.MANAGER, "+250781234567", "manager@yummykitchen.rw", "manager123");
+        seedUser("waiter", "Yummy Kitchen Waiter", User.UserRole.WAITER, "+250781234568", "waiter@yummykitchen.rw", "waiter123");
+        seedUser("cashier", "Yummy Kitchen Cashier", User.UserRole.CASHIER, "+250781234569", "cashier@yummykitchen.rw", "cashier123");
 
         if (menuItemRepository.count() == 0) {
             // Rwandan
@@ -133,5 +124,28 @@ public class DataSeeder implements CommandLineRunner {
                 .preparationTime(10)
                 .build());
         }
+    }
+
+    private void seedUser(String username, String fullName, User.UserRole role, String phone, String email, String password) {
+        userRepository.findByUsername(username).ifPresentOrElse(
+            existing -> {
+                existing.setFullName(fullName);
+                existing.setRole(role);
+                existing.setPhone(phone);
+                existing.setEmail(email);
+                existing.setPassword(passwordEncoder.encode(password));
+                existing.setIsActive(true);
+                userRepository.save(existing);
+            },
+            () -> userRepository.save(User.builder()
+                .username(username)
+                .fullName(fullName)
+                .role(role)
+                .phone(phone)
+                .email(email)
+                .password(passwordEncoder.encode(password))
+                .isActive(true)
+                .build())
+        );
     }
 }
