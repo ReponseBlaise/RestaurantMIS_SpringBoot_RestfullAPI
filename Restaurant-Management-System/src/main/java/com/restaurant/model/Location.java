@@ -7,13 +7,16 @@ import java.util.List;
 
 @Entity
 @Table(name = "locations")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Location {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false, length = 50)
@@ -29,9 +32,11 @@ public class Location {
     // Self-referencing relationship
     @ManyToOne
     @JoinColumn(name = "parent_id")
+    @ToString.Exclude
     private Location parent;
 
     @JsonIgnore
+    @ToString.Exclude
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     private List<Location> children;
 
