@@ -9,13 +9,16 @@ import java.util.List;
 
 @Entity
 @Table(name = "customers")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Customer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false, length = 100)
@@ -30,6 +33,7 @@ public class Customer {
     // Link to Village (lowest level) - automatically links to Cell, Sector, District, Province
     @ManyToOne
     @JoinColumn(name = "village_id")
+    @ToString.Exclude
     private Location village;
 
     @Column(name = "street_address", columnDefinition = "TEXT")
@@ -41,6 +45,7 @@ public class Customer {
 
     // One-to-Many: Customer can place multiple orders
     @JsonIgnore
+    @ToString.Exclude
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Order> orders = new ArrayList<>();
