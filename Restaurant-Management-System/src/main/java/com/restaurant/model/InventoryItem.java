@@ -8,18 +8,22 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "inventory_items")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class InventoryItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @OneToOne
     @JoinColumn(name = "menu_item_id", nullable = false)
+    @ToString.Exclude
     private MenuItem menuItem;
 
     @Column(name = "current_stock", nullable = false)
