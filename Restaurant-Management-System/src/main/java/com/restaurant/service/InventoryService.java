@@ -230,7 +230,8 @@ public class InventoryService {
 
         // Get revenue from paid orders in the period
         List<Order> paidOrders = orderRepository.findByPaymentStatusAndOrderDateBetween(
-            com.restaurant.model.Order.PaymentStatus.PAID, startDate, endDate).getContent();
+            com.restaurant.model.Order.PaymentStatus.PAID, startDate, endDate,
+            PageRequest.of(0, 1000)).getContent();
         BigDecimal totalSalesRevenue = paidOrders.stream()
             .map(Order::getTotalAmount)
             .filter(amount -> amount != null)
