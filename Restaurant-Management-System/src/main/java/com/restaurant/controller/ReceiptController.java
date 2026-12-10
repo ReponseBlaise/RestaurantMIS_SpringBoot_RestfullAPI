@@ -34,11 +34,18 @@ public class ReceiptController {
     @GetMapping("/{receiptId}/download")
     public ResponseEntity<byte[]> downloadReceipt(@PathVariable Long receiptId) throws IOException {
         byte[] receiptData = orderReceiptService.downloadReceipt(receiptId);
-        
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDispositionFormData("attachment", "receipt-" + receiptId + ".pdf");
-        
+        headers.set(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"receipt-" + receiptId + ".pdf\"");
+        return new ResponseEntity<>(receiptData, headers, HttpStatus.OK);
+    }
+
+    @GetMapping("/{receiptId}/view")
+    public ResponseEntity<byte[]> viewReceipt(@PathVariable Long receiptId) throws IOException {
+        byte[] receiptData = orderReceiptService.downloadReceipt(receiptId);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.set(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"receipt-" + receiptId + ".pdf\"");
         return new ResponseEntity<>(receiptData, headers, HttpStatus.OK);
     }
 }
