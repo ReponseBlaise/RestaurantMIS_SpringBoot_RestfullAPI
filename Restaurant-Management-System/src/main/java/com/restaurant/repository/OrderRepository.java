@@ -35,5 +35,5 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.paymentStatus = com.restaurant.model.Order.PaymentStatus.PAID")
     BigDecimal sumTotalRevenue();
 
-    Page<Order> findByPaymentStatusAndOrderDateBetween(com.restaurant.model.Order.PaymentStatus paymentStatus, LocalDateTime startDate, LocalDateTime endDate);
+    Page<Order> findByPaymentStatusAndOrderDateBetween(com.restaurant.model.Order.PaymentStatus paymentStatus, LocalDateTime startDate, LocalDateTime endDate, Pageable pageable);
 }
