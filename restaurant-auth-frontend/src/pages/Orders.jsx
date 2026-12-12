@@ -20,6 +20,7 @@ export default function Orders({ currentUser }) {
   const [paymentFilter, setPaymentFilter] = useState('')
   const [loading, setLoading] = useState(false)
   const [printing, setPrinting] = useState({})
+  const [generatingReceipts, setGeneratingReceipts] = useState({})
   const [editingOrder, setEditingOrder] = useState(null)
 
   const userId = currentUser?.id
@@ -100,6 +101,18 @@ export default function Orders({ currentUser }) {
     } catch (e) { toast.error(e.message) }
   }
 
+  const generateReceiptForOrder = async (orderId) => {
+    setGeneratingReceipts(p => ({ ...p, [orderId]: true }))
+    try {
+      const receipt = await api(`/api/receipts/order/${orderId}`, { method: 'POST' })
+      toast.success('Receipt generated')
+      load()
+      return receipt
+    } catch (e) { toast.error(e.message || 'Failed to generate receipt') } finally {
+      setGeneratingReceipts(p => { const rest = { ...p }; delete rest[orderId]; return rest })
+    }
+  }
+
   const fetchExistingReceipt = async (orderId) => {
     try { return await api(`/api/receipts/order/${orderId}`) } catch { return null }
   }
@@ -126,8 +139,6 @@ export default function Orders({ currentUser }) {
       setPrinting(p => { const rest = { ...p }; delete rest[orderId]; return rest })
     }
   }
-
-  const canPrint = () => true
 
   const canUpdateStatus = (o) => {
     if (isManager) return true
@@ -272,7 +283,7 @@ export default function Orders({ currentUser }) {
         <table className="w-full text-sm">
           <thead className="bg-emerald-50 text-emerald-900">
             <tr>
-              {['Order #', 'Customer', 'Waiter', 'Table', 'Total', 'Status', 'Payment', 'Date', 'Items', 'Actions'].map(h => (
+              {['Order #', 'Customer', 'Waiter', 'Table', 'Total', 'Status', 'Payment', 'Date', 'Items', 'Receipt', 'Actions'].map(h => (
                 <th key={h} className="px-4 py-3 text-left font-semibold">{h}</th>
               ))}
             </tr>
@@ -309,14 +320,39 @@ export default function Orders({ currentUser }) {
                   </ul>
                 </td>
                 <td className="px-4 py-3">
+                  {o.receiptNumber ? (
+                    <span className="text-xs font-medium text-emerald-800 truncate" title={o.receiptNumber}>
+                      {o.receiptNumber}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-emerald-400">—</span>
+                  )}
+                </td>
+                <td className="px-4 py-3">
                   <div className="flex gap-2 flex-wrap">
-                    {canPrint() && (
+                    {o.receiptNumber && o.receiptId ? (
+                      <>
+                        <button
+                          onClick={() => printReceipt(o.id)}
+                          disabled={printing[o.id]}
+                          className="btn-xs-secondary text-xs"
+                        >
+                          {printing[o.id] ? 'Printing…' : 'Print'}
+                        </button>
+                        <button
+                          onClick={() => printOrDownloadPdf(`/api/receipts/${o.receiptId}/download`, `receipt-${o.receiptId}.pdf`)}
+                          className="btn-xs-secondary text-xs"
+                        >
+                          Download
+                        </button>
+                      </>
+                    ) : (
                       <button
-                        onClick={() => printReceipt(o.id)}
-                        disabled={printing[o.id]}
+                        onClick={() => generateReceiptForOrder(o.id)}
+                        disabled={generatingReceipts[o.id]}
                         className="btn-xs-secondary text-xs"
                       >
-                        {printing[o.id] ? 'Printing…' : 'Print'}
+                        {generatingReceipts[o.id] ? 'Generating…' : 'Generate Receipt'}
                       </button>
                     )}
                     {canModify(o) && (
@@ -335,7 +371,7 @@ export default function Orders({ currentUser }) {
               </tr>
             ))}
             {filtered.length === 0 && (
-              <tr><td colSpan={10} className="px-4 py-6 text-center text-emerald-700/60">No orders found.</td></tr>
+              <tr><td colSpan={11} className="px-4 py-6 text-center text-emerald-700/60">No orders found.</td></tr>
             )}
           </tbody>
         </table>
