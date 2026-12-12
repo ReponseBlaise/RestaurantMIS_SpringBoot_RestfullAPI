@@ -10,13 +10,16 @@ import java.util.List;
 
 @Entity
 @Table(name = "orders")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(name = "order_number", unique = true, nullable = false, length = 20)
@@ -25,11 +28,13 @@ public class Order {
     // Many-to-One: Multiple orders can belong to one customer
     @ManyToOne
     @JoinColumn(name = "customer_id")
+    @ToString.Exclude
     private Customer customer;
 
     // Many-to-One: Multiple orders can be handled by one waiter
     @ManyToOne
     @JoinColumn(name = "waiter_id")
+    @ToString.Exclude
     private User waiter;
 
     @Column(name = "table_number", nullable = false)
@@ -63,15 +68,18 @@ public class Order {
 
     // One-to-Many: Order contains multiple order items
     @JsonIgnore
+    @ToString.Exclude
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @Builder.Default
     private List<OrderItem> orderItems = new ArrayList<>();
 
     @JsonIgnore
+    @ToString.Exclude
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
     private Receipt receipt;
 
     @JsonIgnore
+    @ToString.Exclude
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     @Builder.Default
     private List<OrderStatusHistory> statusHistory = new ArrayList<>();
