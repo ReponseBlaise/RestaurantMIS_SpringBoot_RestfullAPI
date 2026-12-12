@@ -19,8 +19,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.http.HttpMethod;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.security.web.AuthenticationEntryPoint;
-
 import java.util.List;
 
 @Configuration
