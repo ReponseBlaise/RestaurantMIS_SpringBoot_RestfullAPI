@@ -145,15 +145,109 @@ public class OrderReceiptService {
     }
 
     @Transactional
-    public OrderResponse updateOrderStatus(Long id, Order.OrderStatus status) {
+    public OrderResponse updateOrderStatus(Long id, Order.OrderStatus status, Long userId) {
         Order order = orderRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Staff member not found. Please check the user ID."));
+
+        checkOrderAccess(order, user);
 
         order.setStatus(status);
         order = orderRepository.save(order);
 
         List<OrderItem> orderItems = orderItemRepository.findByOrderId(id);
         return mapToResponse(order, orderItems);
+    }
+
+    @Transactional
+    public OrderResponse cancelOrder(Long id, Long userId) {
+        Order order = orderRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Staff member not found. Please check the user ID."));
+
+        checkOrderAccess(order, user);
+
+        if (order.getStatus() == Order.OrderStatus.CANCELLED) {
+            throw new BadRequestException("Order is already cancelled.");
+        }
+
+        if (order.getStatus() == Order.OrderStatus.DELIVERED || order.getStatus() == Order.OrderStatus.SERVED) {
+            throw new BadRequestException("Cannot cancel a delivered or served order.");
+        }
+
+        order.setStatus(Order.OrderStatus.CANCELLED);
+        order = orderRepository.save(order);
+
+        List<OrderItem> orderItems = orderItemRepository.findByOrderId(id);
+        return mapToResponse(order, orderItems);
+    }
+
+    @Transactional
+    public OrderResponse modifyOrder(Long id, OrderRequest request, Long userId) {
+        Order order = orderRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Staff member not found. Please check the user ID."));
+
+        checkOrderAccess(order, user);
+
+        if (order.getStatus() == Order.OrderStatus.CANCELLED || order.getStatus() == Order.OrderStatus.DELIVERED) {
+            throw new BadRequestException("Cannot modify a cancelled or delivered order.");
+        }
+
+        Customer customer = customerRepository.findById(request.getCustomerId())
+            .orElseThrow(() -> new ResourceNotFoundException("Customer not found. Please check the customer ID."));
+        order.setCustomer(customer);
+        order.setTableNumber(request.getTableNumber());
+
+        orderItemRepository.deleteByOrderId(id);
+
+        BigDecimal totalAmount = BigDecimal.ZERO;
+        List<OrderItem> orderItems = new ArrayList<>();
+
+        for (OrderRequest.OrderItemRequest itemRequest : request.getItems()) {
+            MenuItem menuItem = menuItemRepository.findById(itemRequest.getMenuItemId())
+                .orElseThrow(() -> new ResourceNotFoundException("Menu item not found. It may have been removed from the menu."));
+
+            if (!menuItem.getIsAvailable()) {
+                throw new BadRequestException("'" + menuItem.getName() + "' is currently unavailable. Please remove it from the order.");
+            }
+
+            BigDecimal subtotal = menuItem.getPrice().multiply(BigDecimal.valueOf(itemRequest.getQuantity()));
+            totalAmount = totalAmount.add(subtotal);
+
+            OrderItem orderItem = OrderItem.builder()
+                .order(order)
+                .menuItem(menuItem)
+                .quantity(itemRequest.getQuantity())
+                .unitPrice(menuItem.getPrice())
+                .subtotal(subtotal)
+                .specialInstructions(itemRequest.getSpecialInstructions())
+                .build();
+
+            orderItems.add(orderItem);
+        }
+
+        orderItemRepository.saveAll(orderItems);
+        order.setTotalAmount(totalAmount);
+        order = orderRepository.save(order);
+
+        List<OrderItem> savedItems = orderItemRepository.findByOrderId(id);
+        return mapToResponse(order, savedItems);
+    }
+
+    private void checkOrderAccess(Order order, User user) {
+        if (user.getRole() == User.UserRole.MANAGER) {
+            return;
+        }
+        if (order.getWaiter() == null || !order.getWaiter().getId().equals(user.getId())) {
+            throw new BadRequestException("You can only access your own orders.");
+        }
     }
 
     @Transactional

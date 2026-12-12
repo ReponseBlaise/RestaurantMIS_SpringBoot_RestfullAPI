@@ -41,11 +41,11 @@ public class OrderController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "orderDate") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir) {
-        
-        Sort sort = sortDir.equalsIgnoreCase("desc") ? 
+
+        Sort sort = sortDir.equalsIgnoreCase("desc") ?
             Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        
+
         Page<OrderResponse> orders = orderReceiptService.getAllOrders(pageable);
         return ResponseEntity.ok(ApiResponse.success(orders));
     }
@@ -57,11 +57,11 @@ public class OrderController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "orderDate") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir) {
-        
-        Sort sort = sortDir.equalsIgnoreCase("desc") ? 
+
+        Sort sort = sortDir.equalsIgnoreCase("desc") ?
             Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        
+
         Page<OrderResponse> orders = orderReceiptService.getOrdersByWaiterId(waiterId, pageable);
         return ResponseEntity.ok(ApiResponse.success(orders));
     }
@@ -69,9 +69,27 @@ public class OrderController {
     @PutMapping("/{id}/status")
     public ResponseEntity<ApiResponse<OrderResponse>> updateOrderStatus(
             @PathVariable Long id,
-            @RequestParam Order.OrderStatus status) {
-        OrderResponse response = orderReceiptService.updateOrderStatus(id, status);
+            @RequestParam Order.OrderStatus status,
+            @RequestHeader("X-User-Id") Long userId) {
+        OrderResponse response = orderReceiptService.updateOrderStatus(id, status, userId);
         return ResponseEntity.ok(ApiResponse.success("Order status updated successfully", response));
+    }
+
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity<ApiResponse<OrderResponse>> cancelOrder(
+            @PathVariable Long id,
+            @RequestHeader("X-User-Id") Long userId) {
+        OrderResponse response = orderReceiptService.cancelOrder(id, userId);
+        return ResponseEntity.ok(ApiResponse.success("Order cancelled successfully", response));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<OrderResponse>> modifyOrder(
+            @PathVariable Long id,
+            @Valid @RequestBody OrderRequest request,
+            @RequestHeader("X-User-Id") Long userId) {
+        OrderResponse response = orderReceiptService.modifyOrder(id, request, userId);
+        return ResponseEntity.ok(ApiResponse.success("Order modified successfully", response));
     }
 
     @PatchMapping("/{id}/payment-status")
