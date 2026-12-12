@@ -252,7 +252,8 @@ public class OrderReceiptService {
                 }
                 String newPdfPath = generateReceiptPDF(existingReceipt, order);
                 existingReceipt.setTotalAmount(order.getTotalAmount());
-                existingReceipt.setTaxAmount(order.getTotalAmount().multiply(BigDecimal.valueOf(0.18)));
+                existingReceipt.setTaxAmount(order.getTotalAmount().subtract(
+                    order.getTotalAmount().divide(BigDecimal.ONE.add(BigDecimal.valueOf(0.18)), 2, RoundingMode.HALF_UP)));
                 existingReceipt.setGeneratedAt(LocalDateTime.now());
                 existingReceipt.setPdfPath(newPdfPath);
                 receiptRepository.save(existingReceipt);
@@ -311,7 +312,9 @@ public class OrderReceiptService {
         }
 
         String receiptNumber = generateReceiptNumber();
-        BigDecimal taxAmount = order.getTotalAmount().multiply(BigDecimal.valueOf(0.18));
+        BigDecimal taxRate = BigDecimal.valueOf(0.18);
+        BigDecimal vatExclusive = order.getTotalAmount().divide(BigDecimal.ONE.add(taxRate), 2, RoundingMode.HALF_UP);
+        BigDecimal taxAmount = order.getTotalAmount().subtract(vatExclusive);
         BigDecimal discountAmount = BigDecimal.ZERO;
 
         Receipt receipt = Receipt.builder()

@@ -146,6 +146,13 @@ export default function Orders({ currentUser }) {
     return false
   }
 
+  const vatRate = 0.18
+  const calcVat = (total) => {
+    const vatExclusive = total / (1 + vatRate)
+    const vatIncluded = total - vatExclusive
+    return { vatExclusive, vatIncluded }
+  }
+
   const canModify = (o) => {
     if (isManager) return true
     if (isWaiter && o.waiterId === currentUser.id) return o.status !== 'CANCELLED' && o.status !== 'DELIVERED'
@@ -283,7 +290,7 @@ export default function Orders({ currentUser }) {
         <table className="w-full text-sm">
           <thead className="bg-emerald-50 text-emerald-900">
             <tr>
-              {['Order #', 'Customer', 'Waiter', 'Table', 'Total', 'Status', 'Payment', 'Date', 'Items', 'Receipt', 'Actions'].map(h => (
+              {['Order #', 'Customer', 'Waiter', 'Table', 'Subtotal', 'VAT (18%)', 'Total', 'Status', 'Payment', 'Date', 'Items', 'Receipt', 'Actions'].map(h => (
                 <th key={h} className="px-4 py-3 text-left font-semibold">{h}</th>
               ))}
             </tr>
@@ -295,7 +302,9 @@ export default function Orders({ currentUser }) {
                 <td className="px-4 py-3">{o.customerName}</td>
                 <td className="px-4 py-3">{o.waiterName}</td>
                 <td className="px-4 py-3">{o.tableNumber}</td>
-                <td className="px-4 py-3">{o.totalAmount}</td>
+                <td className="px-4 py-3">{calcVat(o.totalAmount).vatExclusive.toFixed(0)}</td>
+                <td className="px-4 py-3">{calcVat(o.totalAmount).vatIncluded.toFixed(0)}</td>
+                <td className="px-4 py-3 font-medium">{o.totalAmount}</td>
                 <td className="px-4 py-3">
                   {canUpdateStatus(o) ? (
                     <select defaultValue={o.status} onChange={e => updateStatus(o.id, e.target.value, userId)} className="input py-1 text-xs">
