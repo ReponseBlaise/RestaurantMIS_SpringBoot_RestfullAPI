@@ -41,3 +41,23 @@ export async function api(path, options = {}) {
   if (!res.ok) throw new Error(parseError(payload))
   return payload?.data ?? payload
 }
+
+export async function printOrDownloadPdf(path, filename) {
+  const token = getToken()
+  const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) throw new Error('Failed to load receipt')
+  const blob = await res.blob()
+  const url = window.URL.createObjectURL(blob)
+  const win = window.open(url, '_blank')
+  if (win) {
+    win.onload = () => win.print()
+    return
+  }
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+}
