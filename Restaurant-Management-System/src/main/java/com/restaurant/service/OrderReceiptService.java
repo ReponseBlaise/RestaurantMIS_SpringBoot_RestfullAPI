@@ -35,6 +35,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.Color;
 import com.itextpdf.kernel.colors.DeviceRgb;
 import com.itextpdf.kernel.geom.PageSize;
@@ -42,6 +43,7 @@ import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Cell;
+import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
 import com.itextpdf.layout.properties.HorizontalAlignment;
@@ -364,10 +366,25 @@ public class OrderReceiptService {
             pdfDoc.setDefaultPageSize(new PageSize(226.77f, 800f));
             document.setMargins(20, 15, 20, 15);
 
-            // Logo header block
+            // Logo header block (image + text)
             Table logoTable = new Table(1);
             logoTable.setWidth(UnitValue.createPercentValue(100));
             Cell logoCell = new Cell();
+            logoCell.setBorder(null);
+            logoCell.setTextAlignment(TextAlignment.CENTER);
+
+            try {
+                java.io.InputStream logoStream = getClass().getClassLoader().getResourceAsStream("logo.svg");
+                if (logoStream != null) {
+                    Image logoImage = new Image(ImageDataFactory.create(logoStream.readAllBytes()));
+                    logoImage.scaleToFit(120f, 120f);
+                    logoImage.setHorizontalAlignment(HorizontalAlignment.CENTER);
+                    logoCell.add(logoImage);
+                }
+            } catch (Exception ignored) {
+                // Logo image optional; fall back to text-only logo
+            }
+
             Paragraph logoName = new Paragraph("YUMMY KITCHEN")
                 .setFontSize(20).setFontColor(emeraldDark).setBold()
                 .setTextAlignment(TextAlignment.CENTER);
@@ -375,7 +392,6 @@ public class OrderReceiptService {
             Paragraph logoSub = new Paragraph("Near AUCA Gishushu Campus — Kigali, Rwanda")
                 .setFontSize(7).setFontColor(gray).setTextAlignment(TextAlignment.CENTER);
             logoCell.add(logoSub);
-            logoCell.setBorder(null);
             logoTable.addCell(logoCell);
 
             // Divider line
