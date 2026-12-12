@@ -130,15 +130,15 @@ public class OrderReceiptService {
     }
 
     public Page<OrderResponse> getAllOrders(Pageable pageable) {
-        return orderRepository.findAll(pageable).map(order -> {
-            List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+        return orderRepository.findAllWithItems(pageable).map(order -> {
+            List<OrderItem> orderItems = new ArrayList<>(order.getOrderItems());
             return mapToResponse(order, orderItems);
         });
     }
 
     public Page<OrderResponse> getOrdersByWaiterId(Long waiterId, Pageable pageable) {
-        return orderRepository.findByWaiterId(waiterId, pageable).map(order -> {
-            List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+        return orderRepository.findByWaiterIdWithItems(waiterId, pageable).map(order -> {
+            List<OrderItem> orderItems = new ArrayList<>(order.getOrderItems());
             return mapToResponse(order, orderItems);
         });
     }
@@ -222,7 +222,16 @@ public class OrderReceiptService {
         Receipt receipt = receiptRepository.findById(receiptId)
             .orElseThrow(() -> new ResourceNotFoundException("Receipt not found. It may have been deleted."));
 
-        Path path = Paths.get(receipt.getPdfPath());
+        String pdfPath = receipt.getPdfPath();
+        if (pdfPath == null || pdfPath.isBlank()) {
+            throw new ResourceNotFoundException("Receipt PDF file path is not available.");
+        }
+
+        Path path = Paths.get(pdfPath);
+        if (!Files.exists(path)) {
+            throw new ResourceNotFoundException("Receipt PDF file not found on server.");
+        }
+
         return Files.readAllBytes(path);
     }
 
