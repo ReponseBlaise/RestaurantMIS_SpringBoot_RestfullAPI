@@ -68,10 +68,10 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User updated successfully", user));
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/toggle-active")
     @PreAuthorize("hasRole('MANAGER')")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<ApiResponse<UserResponse>> toggleUserActive(@PathVariable Long id) {
+        UserResponse user = userService.toggleUserActive(id);
+        return ResponseEntity.ok(ApiResponse.success("User active status updated", user));
     }
 }
