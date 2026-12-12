@@ -11,7 +11,6 @@ import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.model.InventoryItem;
 import com.restaurant.model.MenuItem;
 import com.restaurant.model.Order;
-import com.restaurant.model.OrderItem;
 import com.restaurant.model.StockMovement;
 import com.restaurant.repository.InventoryRepository;
 import com.restaurant.repository.MenuItemRepository;
