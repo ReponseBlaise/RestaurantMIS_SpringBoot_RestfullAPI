@@ -8,10 +8,12 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "stock_movements")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class StockMovement {
 
     public enum MovementType {
@@ -24,10 +26,12 @@ public class StockMovement {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @ManyToOne
     @JoinColumn(name = "inventory_item_id", nullable = false)
+    @ToString.Exclude
     private InventoryItem inventoryItem;
 
     @Enumerated(EnumType.STRING)
