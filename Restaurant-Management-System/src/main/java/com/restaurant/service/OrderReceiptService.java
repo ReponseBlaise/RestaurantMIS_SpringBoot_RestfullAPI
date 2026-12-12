@@ -176,8 +176,9 @@ public class OrderReceiptService {
 
     @Transactional
     public ReceiptResponse generateReceipt(Long orderId, Long cashierId) {
-        if (receiptRepository.existsByOrderId(orderId)) {
-            throw new BadRequestException("A receipt has already been generated for this order.");
+        Receipt existing = receiptRepository.findByOrderId(orderId).orElse(null);
+        if (existing != null) {
+            return mapToResponse(existing);
         }
 
         Order order = orderRepository.findById(orderId)
