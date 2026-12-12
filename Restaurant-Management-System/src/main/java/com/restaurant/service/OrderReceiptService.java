@@ -191,10 +191,6 @@ public class OrderReceiptService {
             throw new BadRequestException("Only cashiers, managers, and waiters are allowed to generate receipts.");
         }
 
-        if (order.getPaymentStatus() != Order.PaymentStatus.PAID) {
-            throw new BadRequestException("This order has not been marked as paid yet. Please update the payment status first.");
-        }
-
         if (order.getStatus() != Order.OrderStatus.SERVED && order.getStatus() != Order.OrderStatus.DELIVERED) {
             throw new BadRequestException("Receipt can only be generated for served or delivered orders. Please update the order status first.");
         }
