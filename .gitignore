@@ -1,0 +1,18 @@
+### Generated Receipts ###
+/receipts/
+
+### IDE ###
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Build ###
+target/
+build/
+*.class
