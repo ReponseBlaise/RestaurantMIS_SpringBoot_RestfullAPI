@@ -186,8 +186,8 @@ public class OrderReceiptService {
         User cashier = userRepository.findById(cashierId)
             .orElseThrow(() -> new ResourceNotFoundException("Staff member not found. Please check the user ID."));
 
-        if (cashier.getRole() != User.UserRole.CASHIER && cashier.getRole() != User.UserRole.MANAGER) {
-            throw new BadRequestException("Only cashiers and managers are allowed to generate receipts.");
+        if (cashier.getRole() != User.UserRole.CASHIER && cashier.getRole() != User.UserRole.MANAGER && cashier.getRole() != User.UserRole.WAITER) {
+            throw new BadRequestException("Only cashiers, managers, and waiters are allowed to generate receipts.");
         }
 
         if (order.getPaymentStatus() != Order.PaymentStatus.PAID) {
