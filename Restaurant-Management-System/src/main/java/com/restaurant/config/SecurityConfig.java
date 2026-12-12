@@ -52,7 +52,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/dashboard/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
                 .requestMatchers("/api/employees/**").hasRole("MANAGER")
                 .requestMatchers("/api/orders/**").hasAnyRole("MANAGER", "WAITER", "CASHIER")
-                .requestMatchers("/api/receipts/**").hasAnyRole("MANAGER", "CASHIER")
+                .requestMatchers("/api/receipts/**").authenticated()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
