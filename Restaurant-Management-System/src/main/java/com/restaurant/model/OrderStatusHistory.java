@@ -6,18 +6,22 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "order_status_history")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class OrderStatusHistory {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     // Many-to-One: Multiple history records belong to one order
     @ManyToOne
     @JoinColumn(name = "order_id")
+    @ToString.Exclude
     private Order order;
 
     @Column(nullable = false, length = 20)
@@ -26,6 +30,7 @@ public class OrderStatusHistory {
     // Many-to-One: Multiple history records can be created by one user
     @ManyToOne
     @JoinColumn(name = "changed_by")
+    @ToString.Exclude
     private User changedBy;
 
     @Column(name = "changed_at")
