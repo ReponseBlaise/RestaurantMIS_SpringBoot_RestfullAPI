@@ -20,7 +20,6 @@ export default function Orders({ currentUser }) {
   const [paymentFilter, setPaymentFilter] = useState('')
   const [loading, setLoading] = useState(false)
   const [printing, setPrinting] = useState({})
-  const [generatingReceipts, setGeneratingReceipts] = useState({})
   const [editingOrder, setEditingOrder] = useState(null)
 
   const userId = currentUser?.id
@@ -60,8 +59,11 @@ export default function Orders({ currentUser }) {
         tableNumber: parseInt(form.tableNumber),
         items: form.items.map(it => ({ menuItemId: parseInt(it.menuItemId), quantity: parseInt(it.quantity), specialInstructions: it.specialInstructions || null })),
       }
-      await api('/api/orders', { method: 'POST', body: JSON.stringify(body) })
+      const created = await api('/api/orders', { method: 'POST', body: JSON.stringify(body) })
       toast.success('Order created')
+      try {
+        await api(`/api/receipts/order/${created.id}`, { method: 'POST' })
+      } catch { /* receipt auto-generated on server side */ }
       setForm(emptyForm); setEditingOrder(null); load()
     } catch (e) { toast.error(e.message) } finally { setLoading(false) }
   }
@@ -90,6 +92,9 @@ export default function Orders({ currentUser }) {
       }
       await api(`/api/orders/${id}`, { method: 'PUT', body: JSON.stringify(body), headers: { 'X-User-Id': userId } })
       toast.success('Order modified')
+      try {
+        await api(`/api/receipts/order/${id}`, { method: 'POST' })
+      } catch { /* receipt auto-updated on server side */ }
       setForm(emptyForm); setEditingOrder(null); load()
     } catch (e) { toast.error(e.message) }
   }
@@ -99,18 +104,6 @@ export default function Orders({ currentUser }) {
       await api(`/api/orders/${id}/payment-status?paymentStatus=PAID`, { method: 'PATCH' })
       toast.success('Marked as paid'); load()
     } catch (e) { toast.error(e.message) }
-  }
-
-  const generateReceiptForOrder = async (orderId) => {
-    setGeneratingReceipts(p => ({ ...p, [orderId]: true }))
-    try {
-      const receipt = await api(`/api/receipts/order/${orderId}`, { method: 'POST' })
-      toast.success('Receipt generated')
-      load()
-      return receipt
-    } catch (e) { toast.error(e.message || 'Failed to generate receipt') } finally {
-      setGeneratingReceipts(p => { const rest = { ...p }; delete rest[orderId]; return rest })
-    }
   }
 
   const fetchExistingReceipt = async (orderId) => {
@@ -356,13 +349,7 @@ export default function Orders({ currentUser }) {
                         </button>
                       </>
                     ) : (
-                      <button
-                        onClick={() => generateReceiptForOrder(o.id)}
-                        disabled={generatingReceipts[o.id]}
-                        className="btn-xs-secondary text-xs"
-                      >
-                        {generatingReceipts[o.id] ? 'Generating…' : 'Generate Receipt'}
-                      </button>
+                      <span className="text-xs text-emerald-400">No receipt</span>
                     )}
                     {canModify(o) && (
                       <button onClick={() => startEdit(o)} className="btn-xs-secondary text-xs">Modify</button>
