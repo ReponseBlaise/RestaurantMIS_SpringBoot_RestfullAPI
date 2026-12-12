@@ -156,9 +156,16 @@ public class OrderReceiptService {
     }
 
     @Transactional
-    public OrderResponse updatePaymentStatus(Long id, Order.PaymentStatus paymentStatus) {
+    public OrderResponse updatePaymentStatus(Long id, Order.PaymentStatus paymentStatus, Long userId) {
         Order order = orderRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
+
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException("Staff member not found. Please check the user ID."));
+
+        if (user.getRole() != User.UserRole.CASHIER) {
+            throw new BadRequestException("Only cashiers are allowed to update payment status to paid.");
+        }
 
         order.setPaymentStatus(paymentStatus);
         order = orderRepository.save(order);
@@ -185,6 +192,10 @@ public class OrderReceiptService {
 
         if (order.getPaymentStatus() != Order.PaymentStatus.PAID) {
             throw new BadRequestException("This order has not been marked as paid yet. Please update the payment status first.");
+        }
+
+        if (order.getStatus() != Order.OrderStatus.SERVED && order.getStatus() != Order.OrderStatus.DELIVERED) {
+            throw new BadRequestException("Receipt can only be generated for served or delivered orders. Please update the order status first.");
         }
 
         String receiptNumber = generateReceiptNumber();
