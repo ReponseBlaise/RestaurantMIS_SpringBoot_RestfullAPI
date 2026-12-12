@@ -243,6 +243,11 @@ public class OrderReceiptService {
         try {
             Receipt existingReceipt = receiptRepository.findByOrderId(id).orElse(null);
             if (existingReceipt != null) {
+                existingReceipt.setTotalAmount(order.getTotalAmount());
+                existingReceipt.setTaxAmount(order.getTotalAmount().subtract(
+                    order.getTotalAmount().divide(BigDecimal.ONE.add(BigDecimal.valueOf(0.18)), 2, RoundingMode.HALF_UP)));
+                existingReceipt.setGeneratedAt(LocalDateTime.now());
+
                 String oldPdfPath = existingReceipt.getPdfPath();
                 if (oldPdfPath != null && !oldPdfPath.isBlank()) {
                     Path oldPath = Paths.get(oldPdfPath);
@@ -250,11 +255,8 @@ public class OrderReceiptService {
                         Files.delete(oldPath);
                     }
                 }
+
                 String newPdfPath = generateReceiptPDF(existingReceipt, order);
-                existingReceipt.setTotalAmount(order.getTotalAmount());
-                existingReceipt.setTaxAmount(order.getTotalAmount().subtract(
-                    order.getTotalAmount().divide(BigDecimal.ONE.add(BigDecimal.valueOf(0.18)), 2, RoundingMode.HALF_UP)));
-                existingReceipt.setGeneratedAt(LocalDateTime.now());
                 existingReceipt.setPdfPath(newPdfPath);
                 receiptRepository.save(existingReceipt);
             }
