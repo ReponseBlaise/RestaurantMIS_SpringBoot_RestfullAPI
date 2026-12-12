@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { api } from '../api'
+import { api, printOrDownloadPdf } from '../api'
 
 const STATUSES = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'DELIVERED', 'CANCELLED', 'PAID']
 const PAYMENT_STATUSES = ['PENDING', 'PAID']
@@ -88,24 +88,16 @@ export default function Orders({ currentUser }) {
     setPrinting(p => ({ ...p, [orderId]: true }))
     try {
       let receipt = await fetchExistingReceipt(orderId)
-      if (!receipt) receipt = await generateReceipt(orderId)
-      const token = sessionStorage.getItem('token')
-      const viewUrl = `/api/receipts/${receipt.id}/view`
-      const win = window.open(viewUrl, '_blank')
-      if (!win) {
-        const res = await fetch(viewUrl, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
-        if (!res.ok) throw new Error('Failed to open receipt')
-        const blob = await res.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `receipt-${receipt.id}.pdf`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.URL.revokeObjectURL(url)
+      if (!receipt) {
+        try {
+          receipt = await generateReceipt(orderId)
+        } catch {
+          receipt = await fetchExistingReceipt(orderId)
+          if (!receipt) throw new Error('Receipt could not be generated')
+        }
       }
-      toast.success('Receipt opened for printing')
+      await printOrDownloadPdf(`/api/receipts/${receipt.id}/download`, `receipt-${receipt.id}.pdf`)
+      toast.success('Receipt ready to print')
     } catch (e) { toast.error(e.message || 'Failed to print receipt') } finally {
       setPrinting(p => { const rest = { ...p }; delete rest[orderId]; return rest })
     }
@@ -216,7 +208,7 @@ export default function Orders({ currentUser }) {
                     >
                       {printing[o.id] ? 'Printing…' : 'Print Receipt'}
                     </button>
-                    {(isManager || isCashier) && (
+                    {isCashier && (
                       <button onClick={() => markPaid(o.id)} className="btn-xs-secondary text-xs" disabled={o.paymentStatus === 'PAID'}>
                         Mark Paid
                       </button>
