@@ -122,6 +122,13 @@ public class OrderReceiptService {
         order.setTotalAmount(totalAmount);
         order = orderRepository.save(order);
 
+        // Auto-generate receipt on order creation
+        try {
+            generateReceipt(order.getId(), waiter.getId());
+        } catch (Exception ignored) {
+            // Receipt generation failure should not block order creation
+        }
+
         return mapToResponse(order, orderItems);
     }
 
