@@ -239,6 +239,28 @@ public class OrderReceiptService {
         order.setTotalAmount(totalAmount);
         order = orderRepository.save(order);
 
+        // Auto-update existing receipt PDF when order is modified
+        try {
+            Receipt existingReceipt = receiptRepository.findByOrderId(id).orElse(null);
+            if (existingReceipt != null) {
+                String oldPdfPath = existingReceipt.getPdfPath();
+                if (oldPdfPath != null && !oldPdfPath.isBlank()) {
+                    Path oldPath = Paths.get(oldPdfPath);
+                    if (Files.exists(oldPath)) {
+                        Files.delete(oldPath);
+                    }
+                }
+                String newPdfPath = generateReceiptPDF(existingReceipt, order);
+                existingReceipt.setTotalAmount(order.getTotalAmount());
+                existingReceipt.setTaxAmount(order.getTotalAmount().multiply(BigDecimal.valueOf(0.18)));
+                existingReceipt.setGeneratedAt(LocalDateTime.now());
+                existingReceipt.setPdfPath(newPdfPath);
+                receiptRepository.save(existingReceipt);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to auto-update receipt PDF", e);
+        }
+
         List<OrderItem> savedItems = orderItemRepository.findByOrderId(id);
         return mapToResponse(order, savedItems);
     }
@@ -558,6 +580,8 @@ public class OrderReceiptService {
             .paymentStatus(order.getPaymentStatus())
             .items(itemResponses)
             .createdAt(order.getCreatedAt())
+            .receiptId(order.getReceipt() != null ? order.getReceipt().getId() : null)
+            .receiptNumber(order.getReceipt() != null ? order.getReceipt().getReceiptNumber() : null)
             .build();
     }
 

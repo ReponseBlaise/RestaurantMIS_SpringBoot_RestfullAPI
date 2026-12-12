@@ -24,6 +24,8 @@ public class OrderResponse {
     private Order.PaymentStatus paymentStatus;
     private List<OrderItemResponse> items;
     private LocalDateTime createdAt;
+    private Long receiptId;
+    private String receiptNumber;
 
     @Data
     @Builder
