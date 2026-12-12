@@ -8,6 +8,7 @@ import Orders from './pages/Orders'
 import Receipts from './pages/Receipts'
 import Locations from './pages/Locations'
 import Users from './pages/Users'
+import { FaBars, FaTimes } from 'react-icons/fa'
 
 const MANAGER_ONLY = ['Users', 'Locations']
 const CASHIER_AND_MANAGER = ['Receipts']
@@ -23,6 +24,7 @@ function App() {
   })
   const [loginForm, setLoginForm] = useState({ username: '', password: '' })
   const [activePage, setActivePage] = useState('Dashboard')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const isManager = currentUser?.role === 'MANAGER'
   const isCashier = currentUser?.role === 'CASHIER'
@@ -56,6 +58,7 @@ function App() {
       sessionStorage.setItem('authenticatedUser', JSON.stringify(user))
       if (user.token) sessionStorage.setItem('token', user.token)
       setActivePage('Dashboard')
+      setMobileMenuOpen(false)
       toast.success(`Welcome back, ${user.fullName}!`)
     } catch (e) { toast.error(e.message) } finally { setIsAuthLoading(false) }
   }
@@ -63,12 +66,13 @@ function App() {
   const logout = () => {
     setCurrentUser(null)
     sessionStorage.clear()
+    setMobileMenuOpen(false)
     toast.info('Signed out.')
   }
 
   if (!currentUser) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6 py-10">
+      <main className="flex min-h-screen items-center justify-center px-4 py-10">
         <section className="w-full max-w-md rounded-3xl border border-emerald-200/80 bg-emerald-50 p-7 shadow-xl sm:p-9">
           <header className="mb-6 flex items-center gap-2">
             <img src="/logo.svg" alt="Yummy Kitchen Logo" className="w-10 h-10" />
@@ -101,25 +105,47 @@ function App() {
 
   return (
     <div className="min-h-screen bg-emerald-50">
-      <nav className="sticky top-0 z-10 border-b border-emerald-200 bg-white/90 backdrop-blur">
+      <nav className="sticky top-0 z-20 border-b border-emerald-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
           <div className="flex items-center gap-2">
             <img src="/logo.svg" alt="Yummy Kitchen Logo" className="w-8 h-8" />
             <span className="mr-4 rounded-full bg-emerald-950 px-3 py-1 text-[10px] font-semibold tracking-widest text-emerald-50 uppercase">Yummy Kitchen</span>
           </div>
-          {visibleNav.map(n => (
-              <button key={n} onClick={() => setActivePage(n)}
+
+          {/* Desktop nav */}
+          <div className="hidden md:flex items-center gap-3">
+            {visibleNav.map(n => (
+              <button key={n} onClick={() => { setActivePage(n); setMobileMenuOpen(false) }}
                 className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${activePage === n ? 'bg-emerald-800 text-emerald-50' : 'text-emerald-900 hover:bg-emerald-100'}`}>
                 {n}
               </button>
             ))}
-          <div className="flex items-center gap-3">
             <button onClick={logout} className="btn-secondary text-sm">Logout</button>
           </div>
+
+          {/* Mobile hamburger */}
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden text-emerald-900 focus:outline-none">
+            {mobileMenuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
+          </button>
         </div>
+
+        {/* Mobile dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden px-6 py-4 border-t border-emerald-100 bg-white/90">
+            <div className="space-y-2">
+              {visibleNav.map(n => (
+                <button key={n} onClick={() => { setActivePage(n); setMobileMenuOpen(false) }}
+                  className="block w-full rounded-lg px-4 py-2 text-left text-sm font-semibold transition hover:bg-emerald-100 text-emerald-900">
+                  {n}
+                </button>
+              ))}
+              <button onClick={logout} className="block w-full rounded-lg px-4 py-2 text-left text-sm font-semibold transition hover:bg-emerald-100 text-emerald-900">Logout</button>
+            </div>
+          </div>
+        )}
       </nav>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         {pages[activePage]}
       </main>
     </div>
