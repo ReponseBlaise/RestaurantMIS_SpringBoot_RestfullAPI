@@ -11,13 +11,16 @@ import java.util.Set;
 
 @Entity
 @Table(name = "menu_items")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class MenuItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false, length = 100)
@@ -46,10 +49,12 @@ public class MenuItem {
 
     // One-to-Many: MenuItem can be in multiple order items
     @JsonIgnore
+    @ToString.Exclude
     @OneToMany(mappedBy = "menuItem")
     private List<OrderItem> orderItems;
 
     @JsonIgnore
+    @ToString.Exclude
     @ManyToMany(mappedBy = "menuItems")
     @Builder.Default
     private Set<MealDeal> mealDeals = new HashSet<>();
