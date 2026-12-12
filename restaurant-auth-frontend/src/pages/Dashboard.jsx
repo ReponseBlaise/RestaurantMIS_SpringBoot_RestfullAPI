@@ -26,6 +26,8 @@ export default function Dashboard({ onNavigate, currentUser }) {
     ;(async () => { await load() })()
   }, [])
 
+  const showManagementStats = isManager
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -34,9 +36,13 @@ export default function Dashboard({ onNavigate, currentUser }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Total Users" value={stats.totalUsers} Icon={FaUsers} color="bg-blue-100 text-blue-800" />
-        <StatCard title="Total Customers" value={stats.totalCustomers} Icon={FaUserFriends} color="bg-emerald-100 text-emerald-800" />
-        <StatCard title="Menu Items" value={stats.totalMenuItems} Icon={FaUtensils} color="bg-indigo-100 text-indigo-800" />
+        {showManagementStats && (
+          <>
+            <StatCard title="Total Users" value={stats.totalUsers} Icon={FaUsers} color="bg-blue-100 text-blue-800" />
+            <StatCard title="Total Customers" value={stats.totalCustomers} Icon={FaUserFriends} color="bg-emerald-100 text-emerald-800" />
+            <StatCard title="Menu Items" value={stats.totalMenuItems} Icon={FaUtensils} color="bg-indigo-100 text-indigo-800" />
+          </>
+        )}
         <StatCard title="Total Orders" value={stats.totalOrders} Icon={FaShoppingBag} color="bg-purple-100 text-purple-800" />
         <StatCard title="Pending Orders" value={stats.pendingOrders} Icon={FaClock} color="bg-amber-100 text-amber-800" />
         <StatCard title="Total Revenue" value={formatMoney(stats.totalRevenue)} Icon={FaMoneyBill} color="bg-emerald-100 text-emerald-800" />

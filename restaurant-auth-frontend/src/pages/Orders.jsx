@@ -134,7 +134,7 @@ export default function Orders({ currentUser }) {
   }
 
   const canUpdateStatus = (o) => {
-    if (isManager) return true
+    if (isManager || isCashier) return true
     if (isWaiter && o.waiterId === currentUser.id) return true
     return false
   }
@@ -153,7 +153,7 @@ export default function Orders({ currentUser }) {
   }
 
   const canCancel = (o) => {
-    if (isManager) return o.status !== 'CANCELLED'
+    if (isManager || isCashier) return o.status !== 'CANCELLED'
     if (isWaiter && o.waiterId === currentUser.id) return o.status !== 'CANCELLED' && o.status !== 'DELIVERED' && o.status !== 'SERVED'
     return false
   }
