@@ -127,6 +127,14 @@ export default function Orders({ currentUser }) {
     }
   }
 
+  const canPrint = () => true
+
+  const canUpdateStatus = (o) => {
+    if (isManager) return true
+    if (isWaiter && o.waiterId === currentUser.id) return true
+    return false
+  }
+
   const canModify = (o) => {
     if (isManager) return true
     if (isWaiter && o.waiterId === currentUser.id) return o.status !== 'CANCELLED' && o.status !== 'DELIVERED'
@@ -137,6 +145,11 @@ export default function Orders({ currentUser }) {
     if (isManager) return o.status !== 'CANCELLED'
     if (isWaiter && o.waiterId === currentUser.id) return o.status !== 'CANCELLED' && o.status !== 'DELIVERED' && o.status !== 'SERVED'
     return false
+  }
+
+  const canMarkPaid = (o) => {
+    if (!(isManager || isCashier)) return false
+    return o.paymentStatus !== 'PAID'
   }
 
   const startEdit = (o) => {
@@ -273,7 +286,7 @@ export default function Orders({ currentUser }) {
                 <td className="px-4 py-3">{o.tableNumber}</td>
                 <td className="px-4 py-3">{o.totalAmount}</td>
                 <td className="px-4 py-3">
-                  {isManager || (isWaiter && o.waiterId === userId) ? (
+                  {canUpdateStatus(o) ? (
                     <select defaultValue={o.status} onChange={e => updateStatus(o.id, e.target.value, userId)} className="input py-1 text-xs">
                       {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -297,20 +310,22 @@ export default function Orders({ currentUser }) {
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2 flex-wrap">
-                    <button
-                      onClick={() => printReceipt(o.id)}
-                      disabled={printing[o.id]}
-                      className="btn-xs-secondary text-xs"
-                    >
-                      {printing[o.id] ? 'Printing…' : 'Print'}
-                    </button>
+                    {canPrint() && (
+                      <button
+                        onClick={() => printReceipt(o.id)}
+                        disabled={printing[o.id]}
+                        className="btn-xs-secondary text-xs"
+                      >
+                        {printing[o.id] ? 'Printing…' : 'Print'}
+                      </button>
+                    )}
                     {canModify(o) && (
                       <button onClick={() => startEdit(o)} className="btn-xs-secondary text-xs">Modify</button>
                     )}
                     {canCancel(o) && (
                       <button onClick={() => cancelOrder(o.id, userId)} className="btn-xs-secondary text-xs">Cancel</button>
                     )}
-                    {(isManager || isCashier) && (
+                    {canMarkPaid(o) && (
                       <button onClick={() => markPaid(o.id)} className="btn-xs-secondary text-xs" disabled={o.paymentStatus === 'PAID'}>
                         Mark Paid
                       </button>
