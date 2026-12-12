@@ -5,15 +5,14 @@ import Customers from './pages/Customers'
 import Dashboard from './pages/Dashboard'
 import Menu from './pages/Menu'
 import Orders from './pages/Orders'
-import Receipts from './pages/Receipts'
 import Locations from './pages/Locations'
 import Users from './pages/Users'
 import { FaBars, FaTimes } from 'react-icons/fa'
 
 const MANAGER_ONLY = ['Users', 'Locations']
-const CASHIER_AND_MANAGER = ['Receipts']
+const CASHIER_AND_MANAGER = []
 
-const NAV = ['Dashboard', 'Orders', 'Menu', 'Customers', 'Receipts', 'Locations', 'Users']
+const NAV = ['Dashboard', 'Orders', 'Menu', 'Customers', 'Locations', 'Users']
 
 function App() {
   const [isAuthLoading, setIsAuthLoading] = useState(false)
@@ -97,7 +96,6 @@ function App() {
     Orders: <Orders currentUser={currentUser} />,
     Menu: <Menu currentUser={currentUser} />,
     Customers: <Customers currentUser={currentUser} />,
-    Receipts: <Receipts currentUser={currentUser} />,
     Locations: <Locations currentUser={currentUser} />,
     Dashboard: <Dashboard onNavigate={setActivePage} currentUser={currentUser} />,
     Users: <Users currentUser={currentUser} />
