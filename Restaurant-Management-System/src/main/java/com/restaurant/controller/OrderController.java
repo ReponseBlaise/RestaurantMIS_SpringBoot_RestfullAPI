@@ -77,8 +77,9 @@ public class OrderController {
     @PatchMapping("/{id}/payment-status")
     public ResponseEntity<ApiResponse<OrderResponse>> updatePaymentStatus(
             @PathVariable Long id,
-            @RequestParam Order.PaymentStatus paymentStatus) {
-        OrderResponse response = orderReceiptService.updatePaymentStatus(id, paymentStatus);
+            @RequestParam Order.PaymentStatus paymentStatus,
+            @RequestHeader("X-User-Id") Long userId) {
+        OrderResponse response = orderReceiptService.updatePaymentStatus(id, paymentStatus, userId);
         return ResponseEntity.ok(ApiResponse.success("Payment status updated successfully", response));
     }
 }
