@@ -191,10 +191,6 @@ public class OrderReceiptService {
             throw new BadRequestException("Only cashiers, managers, and waiters are allowed to generate receipts.");
         }
 
-        if (order.getStatus() != Order.OrderStatus.SERVED && order.getStatus() != Order.OrderStatus.DELIVERED) {
-            throw new BadRequestException("Receipt can only be generated for served or delivered orders. Please update the order status first.");
-        }
-
         String receiptNumber = generateReceiptNumber();
         BigDecimal taxAmount = order.getTotalAmount().multiply(BigDecimal.valueOf(0.18));
         BigDecimal discountAmount = BigDecimal.ZERO;
