@@ -6,6 +6,9 @@ const empty = { name: '', phone: '', email: '', streetAddress: '' }
 
 export default function Customers({ currentUser }) {
   const isManager = currentUser?.role === 'MANAGER'
+  const isCashier = currentUser?.role === 'CASHIER'
+  const isWaiter = currentUser?.role === 'WAITER'
+  const canManageCustomers = isManager || isCashier || isWaiter
   const [customers, setCustomers] = useState([])
   const [form, setForm] = useState(empty)
   const [editId, setEditId] = useState(null)
@@ -54,7 +57,7 @@ export default function Customers({ currentUser }) {
     <div className="space-y-6">
       <h2 className="text-2xl font-bold text-emerald-950">Customers</h2>
 
-      {isManager && (
+      {canManageCustomers && (
       <form onSubmit={handleSubmit} className="grid gap-3 rounded-2xl border border-emerald-200 bg-white p-5 sm:grid-cols-2">
         <input placeholder="Full Name *" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} className="input" required />
         <input placeholder="Phone (+250...)" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} className="input" required />
@@ -80,11 +83,11 @@ export default function Customers({ currentUser }) {
                 <td className="px-4 py-3">{c.streetAddress ?? '—'}</td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2">
+                    {canManageCustomers && (
+                      <button onClick={() => startEdit(c)} className="btn-xs-secondary">Edit</button>
+                    )}
                     {isManager && (
-                      <>
-                        <button onClick={() => startEdit(c)} className="btn-xs-secondary">Edit</button>
-                        <button onClick={() => handleDelete(c.id)} className="btn-xs-danger">Delete</button>
-                      </>
+                      <button onClick={() => handleDelete(c.id)} className="btn-xs-danger">Delete</button>
                     )}
                   </div>
                 </td>
