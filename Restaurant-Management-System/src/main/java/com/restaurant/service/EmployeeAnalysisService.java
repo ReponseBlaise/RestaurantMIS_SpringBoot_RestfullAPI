@@ -2,7 +2,6 @@ package com.restaurant.service;
 
 import com.restaurant.dto.response.EmployeeAnalysisDto;
 import com.restaurant.model.Order;
-import com.restaurant.model.Receipt;
 import com.restaurant.model.User;
 import com.restaurant.repository.OrderRepository;
 import com.restaurant.repository.ReceiptRepository;
