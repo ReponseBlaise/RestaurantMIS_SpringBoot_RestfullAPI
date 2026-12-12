@@ -48,11 +48,14 @@ export async function printOrDownloadPdf(path, filename) {
   if (!res.ok) throw new Error('Failed to load receipt')
   const blob = await res.blob()
   const url = window.URL.createObjectURL(blob)
+
   const win = window.open(url, '_blank')
   if (win) {
-    win.onload = () => win.print()
+    win.onload = () => { setTimeout(() => win.print(), 300) }
+    setTimeout(() => { try { win.print() } catch (e) { console.warn('Print failed', e) } }, 1000)
     return
   }
+
   const a = document.createElement('a')
   a.href = url
   a.download = filename
