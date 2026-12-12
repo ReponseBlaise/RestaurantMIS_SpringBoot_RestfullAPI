@@ -101,11 +101,12 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public void deleteUser(Long id) {
-        if (!userRepository.existsById(id)) {
-            throw new ResourceNotFoundException("User not found. They may have been deleted or the ID is incorrect.");
-        }
-        userRepository.deleteById(id);
+    public UserResponse toggleUserActive(Long id) {
+        User user = userRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        user.setIsActive(!Boolean.TRUE.equals(user.getIsActive()));
+        user = userRepository.save(user);
+        return mapToResponse(user);
     }
 
     @Override
