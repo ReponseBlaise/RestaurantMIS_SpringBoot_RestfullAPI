@@ -8,13 +8,16 @@ import java.util.List;
 
 @Entity
 @Table(name = "users")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(unique = true, nullable = false, length = 50)
@@ -45,10 +48,12 @@ public class User {
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @JsonIgnore
+    @ToString.Exclude
     @OneToMany(mappedBy = "waiter")
     private List<Order> orders;
 
     @JsonIgnore
+    @ToString.Exclude
     @OneToMany(mappedBy = "generatedBy")
     private List<Receipt> receipts;
 
