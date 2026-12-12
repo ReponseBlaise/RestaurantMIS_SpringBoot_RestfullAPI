@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -266,36 +267,38 @@ public class OrderReceiptService {
              PdfDocument pdfDoc = new PdfDocument(writer);
              Document document = new Document(pdfDoc)) {
 
-            pdfDoc.setDefaultPageSize(PageSize.A4.rotate());
+            pdfDoc.setDefaultPageSize(new PageSize(226.77f, 800f));
+            document.setMargins(20, 15, 20, 15);
 
-            // Header band
-            Table headerTable = new Table(1);
-            headerTable.setWidth(UnitValue.createPercentValue(100));
+            // Logo header block
+            Table logoTable = new Table(1);
+            logoTable.setWidth(UnitValue.createPercentValue(100));
             Cell logoCell = new Cell();
-            Paragraph logoText = new Paragraph("YUMMY KITCHEN")
-                .setFontSize(26).setFontColor(emeraldDark)
+            Paragraph logoName = new Paragraph("YUMMY KITCHEN")
+                .setFontSize(20).setFontColor(emeraldDark).setBold()
                 .setTextAlignment(TextAlignment.CENTER);
-            logoCell.add(logoText);
+            logoCell.add(logoName);
+            Paragraph logoSub = new Paragraph("Near AUCA Gishushu Campus — Kigali, Rwanda")
+                .setFontSize(7).setFontColor(gray).setTextAlignment(TextAlignment.CENTER);
+            logoCell.add(logoSub);
             logoCell.setBorder(null);
-            logoCell.setTextAlignment(TextAlignment.CENTER);
-            headerTable.addCell(logoCell);
+            logoTable.addCell(logoCell);
 
-            Paragraph headerSub = new Paragraph("Near AUCA Gishushu Campus — Kigali, Rwanda")
-                .setFontSize(10).setFontColor(gray)
-                .setTextAlignment(TextAlignment.CENTER);
-            Cell subCell = new Cell().add(headerSub).setBorder(null);
-            subCell.setTextAlignment(TextAlignment.CENTER);
-            Table subTable = new Table(1);
-            subTable.setWidth(UnitValue.createPercentValue(100));
-            subTable.addCell(subCell);
+            // Divider line
+            Table divider = new Table(1);
+            divider.setWidth(UnitValue.createPercentValue(100));
+            Cell divCell = new Cell().add(new Paragraph(" ").setMarginTop(4).setMarginBottom(4));
+            divCell.setBorderBottom(new SolidBorder(emeraldDark, 1.5f));
+            divCell.setBorderTop(null).setBorderLeft(null).setBorderRight(null);
+            divider.addCell(divCell);
 
-            document.add(headerTable);
-            document.add(subTable);
+            document.add(logoTable);
+            document.add(divider);
 
             Paragraph title = new Paragraph("SALES RECEIPT")
-                .setFontSize(22).setFontColor(emeraldDark)
+                .setFontSize(13).setFontColor(emeraldDark).setBold()
                 .setTextAlignment(TextAlignment.CENTER)
-                .setMarginBottom(20);
+                .setMarginTop(6).setMarginBottom(8);
             document.add(title);
 
             // Receipt info table
@@ -315,75 +318,77 @@ public class OrderReceiptService {
 
             // Items table
             Paragraph itemsTitle = new Paragraph("ITEMS")
-                .setFontSize(14).setFontColor(emeraldDark)
-                .setMarginTop(20).setMarginBottom(8);
+                .setFontSize(10).setFontColor(emeraldDark).setBold()
+                .setMarginTop(8).setMarginBottom(4);
             document.add(itemsTitle);
 
             Table itemsTable = new Table(new float[]{45, 15, 20, 20});
             itemsTable.setWidth(UnitValue.createPercentValue(100));
 
-            Cell headerItem = new Cell().add(new Paragraph("Item").setFontSize(10).setFontColor(white));
+            Cell headerItem = new Cell().add(new Paragraph("Item").setFontSize(7).setFontColor(white).setBold());
             headerItem.setBackgroundColor(emeraldDark);
             headerItem.setTextAlignment(TextAlignment.LEFT);
             itemsTable.addHeaderCell(headerItem);
 
-            Cell headerQty = new Cell().add(new Paragraph("Qty").setFontSize(10).setFontColor(white));
+            Cell headerQty = new Cell().add(new Paragraph("Qty").setFontSize(7).setFontColor(white).setBold());
             headerQty.setBackgroundColor(emeraldDark);
             headerQty.setTextAlignment(TextAlignment.CENTER);
             itemsTable.addHeaderCell(headerQty);
 
-            Cell headerPrice = new Cell().add(new Paragraph("Unit Price").setFontSize(10).setFontColor(white));
+            Cell headerPrice = new Cell().add(new Paragraph("Unit Price").setFontSize(7).setFontColor(white).setBold());
             headerPrice.setBackgroundColor(emeraldDark);
             headerPrice.setTextAlignment(TextAlignment.RIGHT);
             itemsTable.addHeaderCell(headerPrice);
 
-            Cell headerSubtotal = new Cell().add(new Paragraph("Subtotal").setFontSize(10).setFontColor(white));
+            Cell headerSubtotal = new Cell().add(new Paragraph("Subtotal").setFontSize(7).setFontColor(white).setBold());
             headerSubtotal.setBackgroundColor(emeraldDark);
             headerSubtotal.setTextAlignment(TextAlignment.RIGHT);
             itemsTable.addHeaderCell(headerSubtotal);
 
             for (OrderItem item : order.getOrderItems()) {
-                itemsTable.addCell(new Cell().add(new Paragraph(item.getMenuItem().getName()).setFontSize(9)));
-                itemsTable.addCell(new Cell().add(new Paragraph(String.valueOf(item.getQuantity())).setFontSize(9).setTextAlignment(TextAlignment.CENTER)));
-                itemsTable.addCell(new Cell().add(new Paragraph(String.format("%,.0f RWF", item.getUnitPrice())).setFontSize(9).setTextAlignment(TextAlignment.RIGHT)));
-                itemsTable.addCell(new Cell().add(new Paragraph(String.format("%,.0f RWF", item.getSubtotal())).setFontSize(9).setTextAlignment(TextAlignment.RIGHT)));
+                itemsTable.addCell(new Cell().add(new Paragraph(item.getMenuItem().getName()).setFontSize(7)));
+                itemsTable.addCell(new Cell().add(new Paragraph(String.valueOf(item.getQuantity())).setFontSize(7).setTextAlignment(TextAlignment.CENTER)));
+                itemsTable.addCell(new Cell().add(new Paragraph(String.format("%,.0f RWF", item.getUnitPrice())).setFontSize(7).setTextAlignment(TextAlignment.RIGHT)));
+                itemsTable.addCell(new Cell().add(new Paragraph(String.format("%,.0f RWF", item.getSubtotal())).setFontSize(7).setTextAlignment(TextAlignment.RIGHT)));
             }
 
             document.add(itemsTable);
 
-            // Totals table
+            // Totals table (VAT included — prices already contain VAT)
             Table totalsTable = new Table(new float[]{70, 30});
             totalsTable.setWidth(UnitValue.createPercentValue(100));
             totalsTable.setHorizontalAlignment(HorizontalAlignment.RIGHT);
 
-            addTotalsCell(totalsTable, "Subtotal:", String.format("%,.0f RWF", receipt.getTotalAmount()), false);
-            addTotalsCell(totalsTable, "VAT (18%):", "+ " + String.format("%,.0f RWF", receipt.getTaxAmount()), false);
-            addTotalsCell(totalsTable, "Discount:", String.format("-%,.0f RWF", receipt.getDiscountAmount()), false);
+            BigDecimal totalAmount = receipt.getTotalAmount();
+            BigDecimal taxRate = BigDecimal.valueOf(0.18);
+            BigDecimal vatExclusive = totalAmount.divide(BigDecimal.ONE.add(taxRate), 2, RoundingMode.HALF_UP);
+            BigDecimal vatIncluded = totalAmount.subtract(vatExclusive);
+            BigDecimal discountAmount = receipt.getDiscountAmount();
+            BigDecimal grandTotal = totalAmount.subtract(discountAmount);
 
-            Cell totalLabel = new Cell().add(new Paragraph("TOTAL").setFontSize(12).setFontColor(emeraldDark));
+            addTotalsCell(totalsTable, "Subtotal (VAT incl.):", String.format("%,.0f RWF", totalAmount), false);
+            addTotalsCell(totalsTable, "VAT (18% incl.):", String.format("%,.0f RWF", vatIncluded), false);
+            addTotalsCell(totalsTable, "Discount:", String.format("-%,.0f RWF", discountAmount), false);
+
+            Cell totalLabel = new Cell().add(new Paragraph("TOTAL").setFontSize(10).setFontColor(emeraldDark).setBold());
             totalLabel.setBorderTop(new SolidBorder(2));
-            totalLabel.setBorderLeft(null);
-            totalLabel.setBorderRight(null);
-            totalLabel.setBorderBottom(null);
-            totalLabel.setPaddingTop(8);
+            totalLabel.setBorderLeft(null).setBorderRight(null).setBorderBottom(null);
+            totalLabel.setPaddingTop(6);
             totalsTable.addCell(totalLabel);
 
-            BigDecimal grandTotal = receipt.getTotalAmount().add(receipt.getTaxAmount()).subtract(receipt.getDiscountAmount());
-            Cell totalValue = new Cell().add(new Paragraph(String.format("%,.0f RWF", grandTotal)).setFontSize(14).setFontColor(emeraldDark));
+            Cell totalValue = new Cell().add(new Paragraph(String.format("%,.0f RWF", grandTotal)).setFontSize(11).setFontColor(emeraldDark).setBold());
             totalValue.setBorderTop(new SolidBorder(2));
-            totalValue.setBorderLeft(null);
-            totalValue.setBorderRight(null);
-            totalValue.setBorderBottom(null);
-            totalValue.setPaddingTop(8);
+            totalValue.setBorderLeft(null).setBorderRight(null).setBorderBottom(null);
+            totalValue.setPaddingTop(6);
             totalValue.setTextAlignment(TextAlignment.RIGHT);
             totalsTable.addCell(totalValue);
 
             document.add(totalsTable);
 
             // Footer
-            document.add(new Paragraph(" ").setMarginTop(30));
+            document.add(new Paragraph(" ").setMarginTop(14));
             Paragraph footer = new Paragraph("Thank you for your visit!\nYummy Kitchen — Kigali, Rwanda")
-                .setFontSize(10).setFontColor(gray)
+                .setFontSize(7).setFontColor(gray)
                 .setTextAlignment(TextAlignment.CENTER);
             document.add(footer);
 
