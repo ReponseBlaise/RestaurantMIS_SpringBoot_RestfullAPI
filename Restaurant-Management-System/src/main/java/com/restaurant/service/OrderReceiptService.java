@@ -276,7 +276,7 @@ public class OrderReceiptService {
     }
 
     private void checkOrderAccess(Order order, User user) {
-        if (user.getRole() == User.UserRole.MANAGER) {
+        if (user.getRole() == User.UserRole.MANAGER || user.getRole() == User.UserRole.CASHIER) {
             return;
         }
         if (order.getWaiter() == null || !order.getWaiter().getId().equals(user.getId())) {
