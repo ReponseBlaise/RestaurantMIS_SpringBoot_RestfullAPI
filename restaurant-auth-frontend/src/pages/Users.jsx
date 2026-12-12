@@ -39,11 +39,12 @@ export default function Users() {
     } catch (e) { toast.error(e.message) } finally { setLoading(false) }
   }
 
-  const handleDelete = async (id) => {
-    if (!confirm('Delete this user?')) return
+  const handleToggleActive = async (id, currentlyActive) => {
+    const action = currentlyActive ? 'deactivate' : 'activate'
+    if (!confirm(`${action} this user?`)) return
     try {
-      await api(`/api/users/${id}`, { method: 'DELETE' })
-      toast.success('User deleted')
+      await api(`/api/users/${id}/toggle-active`, { method: 'PATCH' })
+      toast.success(`User ${action}d`)
       loadUsers()
     } catch (e) { toast.error(e.message) }
   }
@@ -90,7 +91,12 @@ export default function Users() {
                 <td className="px-4 py-3">
                   <div className="flex gap-2">
                     <button onClick={() => startEdit(u)} className="btn-xs-secondary">Edit</button>
-                    {u.role !== 'MANAGER' && <button onClick={() => handleDelete(u.id)} className="btn-xs-danger">Delete</button>}
+                    <button
+                      onClick={() => handleToggleActive(u.id, u.isActive)}
+                      className={`btn-xs-secondary ${u.isActive ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}
+                    >
+                      {u.isActive ? 'Deactivate' : 'Activate'}
+                    </button>
                   </div>
                 </td>
               </tr>
