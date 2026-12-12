@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { api } from '../api'
+import { api, printOrDownloadPdf } from '../api'
 
 export default function Receipts({ currentUser }) {
   const isCashier = currentUser?.role === 'CASHIER'
@@ -51,27 +51,11 @@ export default function Receipts({ currentUser }) {
     } catch (e) { toast.error(e.message) }
   }
 
-  const download = async (receiptId) => {
+  const printReceipt = async (receiptId) => {
     try {
-      const token = sessionStorage.getItem('token')
-      const res = await fetch(`/api/receipts/${receiptId}/download`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {}
-      })
-      if (!res.ok) throw new Error('Download failed')
-      const blob = await res.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `receipt-${receiptId}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      window.URL.revokeObjectURL(url)
+      await printOrDownloadPdf(`/api/receipts/${receiptId}/download`, `receipt-${receiptId}.pdf`)
+      toast.success('Receipt ready to print')
     } catch (e) { toast.error(e.message) }
-  }
-
-  const view = async (receiptId) => {
-    window.open(`/api/receipts/${receiptId}/view`, '_blank')
   }
 
   return (
@@ -129,10 +113,7 @@ export default function Receipts({ currentUser }) {
                     <td className="px-4 py-3">{r.generatedByName}</td>
                     <td className="px-4 py-3">{new Date(r.generatedAt).toLocaleDateString()}</td>
                     <td className="px-4 py-3">
-                      <div className="flex gap-2">
-                        <button onClick={() => view(r.id)} className="btn-xs-secondary text-xs">View</button>
-                        <button onClick={() => download(r.id)} className="btn-xs-secondary text-xs">Download</button>
-                      </div>
+                      <button onClick={() => printReceipt(r.id)} className="btn-xs-secondary text-xs">Print / Download</button>
                     </td>
                   </tr>
                 )
