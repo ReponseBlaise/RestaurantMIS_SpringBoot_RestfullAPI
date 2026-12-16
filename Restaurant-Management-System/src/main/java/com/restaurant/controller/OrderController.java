@@ -70,7 +70,7 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> updateOrderStatus(
             @PathVariable Long id,
             @RequestParam Order.OrderStatus status,
-            @RequestHeader("X-User-Id") Long userId) {
+            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
         OrderResponse response = orderReceiptService.updateOrderStatus(id, status, userId);
         return ResponseEntity.ok(ApiResponse.success("Order status updated successfully", response));
     }
@@ -96,7 +96,7 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> updatePaymentStatus(
             @PathVariable Long id,
             @RequestParam Order.PaymentStatus paymentStatus,
-            @RequestHeader("X-User-Id") Long userId) {
+            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
         OrderResponse response = orderReceiptService.updatePaymentStatus(id, paymentStatus, userId);
         return ResponseEntity.ok(ApiResponse.success("Payment status updated successfully", response));
     }
