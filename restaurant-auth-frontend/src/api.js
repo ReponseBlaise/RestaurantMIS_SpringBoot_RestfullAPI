@@ -51,8 +51,10 @@ export async function printOrDownloadPdf(path, filename) {
 
   const win = window.open(url, '_blank')
   if (win) {
-    win.onload = () => { setTimeout(() => win.print(), 300) }
-    setTimeout(() => { try { win.print() } catch (e) { console.warn('Print failed', e) } }, 1000)
+    win.onload = () => {
+      setTimeout(() => { try { win.print() } catch (e) { console.warn('Print failed', e) } }, 300)
+      setTimeout(() => window.URL.revokeObjectURL(url), 20000)
+    }
     return
   }
 
@@ -62,5 +64,5 @@ export async function printOrDownloadPdf(path, filename) {
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)
-  setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+  setTimeout(() => window.URL.revokeObjectURL(url), 20000)
 }
