@@ -236,11 +236,9 @@ class UserServiceTest {
     }
 
     @Test
-    void testDeleteUser_NonExistentUser_ResourceNotFound() {
-        when(userRepository.existsById(999L)).thenReturn(false);
-
+    void testToggleUserActive_NonExistentUser_ResourceNotFound() {
         ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class,
-            () -> userService.deleteUser(999L));
+            () -> userService.toggleUserActive(999L));
         assertTrue(ex.getMessage().contains("User not found"));
     }
 }
