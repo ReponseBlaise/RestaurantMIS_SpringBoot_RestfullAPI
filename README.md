@@ -1,6 +1,6 @@
 # Restaurant Management System
 
-**Student ID:** 26229 | **Course:** Web Technology | **Assessment:** Mid-Exam Project
+**Student ID:** 26229 | **Course:** Software Testing Techniques | **Lecturer:** Mr. Ndagijimana Adonia | **Assessment:** Mid-Exam Project
 
 A full-stack restaurant management application with a Spring Boot RESTful API backend and a React frontend.
 
