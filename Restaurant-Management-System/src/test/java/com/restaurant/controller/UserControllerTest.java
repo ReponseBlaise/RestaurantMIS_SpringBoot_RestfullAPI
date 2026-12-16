@@ -263,26 +263,26 @@ class UserControllerTest {
     }
 
     @Test
-    void testDeleteUser_ValidId_ReturnsNoContent() throws Exception {
-        User userToDelete = User.builder()
-            .username("todelete")
+    void testToggleUserActive_ValidId_ReturnsOk() throws Exception {
+        User userToToggle = User.builder()
+            .username("totoggle")
             .password(passwordEncoder.encode("pass123"))
-            .fullName("To Delete")
+            .fullName("To Toggle")
             .role(User.UserRole.WAITER)
             .phone("+250788000007")
-            .email("todelete@test.com")
+            .email("totoggle@test.com")
             .isActive(true)
             .build();
-        userToDelete = userRepository.save(userToDelete);
+        userToToggle = userRepository.save(userToToggle);
 
-        mockMvc.perform(delete("/api/users/" + userToDelete.getId())
+        mockMvc.perform(patch("/api/users/" + userToToggle.getId() + "/toggle-active")
                 .header("Authorization", "Bearer " + managerToken))
-            .andExpect(status().isNoContent());
+            .andExpect(status().isOk());
     }
 
     @Test
-    void testDeleteUser_NonExistentId_ReturnsNotFound() throws Exception {
-        mockMvc.perform(delete("/api/users/99999")
+    void testToggleUserActive_NonExistentId_ReturnsNotFound() throws Exception {
+        mockMvc.perform(patch("/api/users/99999/toggle-active")
                 .header("Authorization", "Bearer " + managerToken))
             .andExpect(status().isNotFound());
     }
