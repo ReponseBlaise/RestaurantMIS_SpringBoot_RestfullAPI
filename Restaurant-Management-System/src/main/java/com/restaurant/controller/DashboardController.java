@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
@@ -31,9 +32,11 @@ public class DashboardController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<DashboardResponse>> getStats(
-            @RequestHeader(value = "X-User-Id", required = false) Long userId) {
+            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId,
+            @RequestParam(value = "userId", required = false) Long paramUserId) {
         DashboardResponse stats = new DashboardResponse();
 
+        Long userId = paramUserId != null ? paramUserId : headerUserId;
         User user = userId != null ? userRepository.findById(userId).orElse(null) : null;
         User.UserRole role = user != null ? user.getRole() : null;
 
@@ -57,7 +60,7 @@ public class DashboardController {
             stats.setTotalMenuItems(0L);
             stats.setTotalOrders(receiptRepository.countByGeneratedById(userId));
             stats.setPendingOrders(0L);
-            stats.setTotalRevenue(BigDecimal.ZERO);
+            stats.setTotalRevenue(receiptRepository.sumTotalRevenueByGeneratedById(userId));
         } else {
             stats.setTotalUsers(0L);
             stats.setTotalCustomers(0L);
