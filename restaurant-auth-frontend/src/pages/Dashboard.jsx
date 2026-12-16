@@ -15,34 +15,29 @@ export default function Dashboard({ onNavigate, currentUser }) {
     totalRevenue: 0
   })
 
-  const load = async () => {
+  const load = async (user) => {
+    const u = user ?? currentUser
     try {
-      const data = await api('/api/dashboard')
+      const data = await api(u?.id ? `/api/dashboard?userId=${u.id}` : '/api/dashboard')
       setStats(data)
     } catch (e) { toast.error(e.message) }
   }
 
   useEffect(() => {
-    ;(async () => { await load() })()
-  }, [])
-
-  const showManagementStats = isManager
+    ;(async () => { await load(currentUser) })()
+  }, [currentUser?.id])
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-emerald-950">Dashboard</h2>
-        <button onClick={load} className="btn-secondary text-sm">Refresh</button>
+        <button onClick={() => load(currentUser)} className="btn-secondary text-sm">Refresh</button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {showManagementStats && (
-          <>
-            <StatCard title="Total Users" value={stats.totalUsers} Icon={FaUsers} color="bg-blue-100 text-blue-800" />
-            <StatCard title="Total Customers" value={stats.totalCustomers} Icon={FaUserFriends} color="bg-emerald-100 text-emerald-800" />
-            <StatCard title="Menu Items" value={stats.totalMenuItems} Icon={FaUtensils} color="bg-indigo-100 text-indigo-800" />
-          </>
-        )}
+        <StatCard title="Total Users" value={stats.totalUsers} Icon={FaUsers} color="bg-blue-100 text-blue-800" />
+        <StatCard title="Total Customers" value={stats.totalCustomers} Icon={FaUserFriends} color="bg-emerald-100 text-emerald-800" />
+        <StatCard title="Menu Items" value={stats.totalMenuItems} Icon={FaUtensils} color="bg-indigo-100 text-indigo-800" />
         <StatCard title="Total Orders" value={stats.totalOrders} Icon={FaShoppingBag} color="bg-purple-100 text-purple-800" />
         <StatCard title="Pending Orders" value={stats.pendingOrders} Icon={FaClock} color="bg-amber-100 text-amber-800" />
         <StatCard title="Total Revenue" value={formatMoney(stats.totalRevenue)} Icon={FaMoneyBill} color="bg-emerald-100 text-emerald-800" />
