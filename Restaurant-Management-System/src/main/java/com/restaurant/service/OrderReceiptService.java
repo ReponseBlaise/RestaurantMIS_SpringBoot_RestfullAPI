@@ -24,9 +24,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -251,8 +250,7 @@ public class OrderReceiptService {
             Receipt existingReceipt = receiptRepository.findByOrderId(id).orElse(null);
             if (existingReceipt != null) {
                 existingReceipt.setTotalAmount(order.getTotalAmount());
-                existingReceipt.setTaxAmount(order.getTotalAmount().subtract(
-                    order.getTotalAmount().divide(BigDecimal.ONE.add(BigDecimal.valueOf(0.18)), 2, RoundingMode.HALF_UP)));
+                existingReceipt.setTaxAmount(order.getTotalAmount().multiply(BigDecimal.valueOf(0.18)));
                 existingReceipt.setGeneratedAt(LocalDateTime.now());
 
                 String oldPdfPath = existingReceipt.getPdfPath();
@@ -267,7 +265,7 @@ public class OrderReceiptService {
                 existingReceipt.setPdfPath(newPdfPath);
                 receiptRepository.save(existingReceipt);
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw new RuntimeException("Failed to auto-update receipt PDF", e);
         }
 
@@ -305,11 +303,6 @@ public class OrderReceiptService {
 
     @Transactional
     public ReceiptResponse generateReceipt(Long orderId, Long cashierId) {
-        Receipt existing = receiptRepository.findByOrderId(orderId).orElse(null);
-        if (existing != null) {
-            return mapToResponse(existing);
-        }
-
         Order order = orderRepository.findById(orderId)
             .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
 
@@ -320,26 +313,38 @@ public class OrderReceiptService {
             throw new BadRequestException("Only cashiers, managers, and waiters are allowed to generate receipts.");
         }
 
+        Receipt existing = receiptRepository.findByOrderId(orderId).orElse(null);
+
         String receiptNumber = generateReceiptNumber();
         BigDecimal taxRate = BigDecimal.valueOf(0.18);
-        BigDecimal vatExclusive = order.getTotalAmount().divide(BigDecimal.ONE.add(taxRate), 2, RoundingMode.HALF_UP);
-        BigDecimal taxAmount = order.getTotalAmount().subtract(vatExclusive);
+        BigDecimal taxAmount = order.getTotalAmount().multiply(taxRate);
         BigDecimal discountAmount = BigDecimal.ZERO;
 
-        Receipt receipt = Receipt.builder()
-            .order(order)
-            .receiptNumber(receiptNumber)
-            .generatedBy(cashier)
-            .totalAmount(order.getTotalAmount())
-            .taxAmount(taxAmount)
-            .discountAmount(discountAmount)
-            .generatedAt(LocalDateTime.now())
-            .build();
+        Receipt receipt;
+        if (existing != null) {
+            receipt = existing;
+            receipt.setReceiptNumber(receiptNumber);
+            receipt.setGeneratedBy(cashier);
+            receipt.setTotalAmount(order.getTotalAmount());
+            receipt.setTaxAmount(taxAmount);
+            receipt.setDiscountAmount(discountAmount);
+            receipt.setGeneratedAt(LocalDateTime.now());
+        } else {
+            receipt = Receipt.builder()
+                .order(order)
+                .receiptNumber(receiptNumber)
+                .generatedBy(cashier)
+                .totalAmount(order.getTotalAmount())
+                .taxAmount(taxAmount)
+                .discountAmount(discountAmount)
+                .generatedAt(LocalDateTime.now())
+                .build();
+        }
 
         try {
             String pdfPath = generateReceiptPDF(receipt, order);
             receipt.setPdfPath(pdfPath);
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw new RuntimeException("Failed to generate receipt PDF", e);
         }
 
@@ -358,11 +363,17 @@ public class OrderReceiptService {
             .orElseThrow(() -> new ResourceNotFoundException("Receipt not found. It may have been deleted."));
 
         String pdfPath = receipt.getPdfPath();
-        if (pdfPath == null || pdfPath.isBlank()) {
-            throw new ResourceNotFoundException("Receipt PDF file path is not available.");
+        Path path = pdfPath != null ? Paths.get(pdfPath) : null;
+
+        if (path == null || !Files.exists(path)) {
+            Order order = orderRepository.findById(receipt.getOrder().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found. It may have been deleted."));
+            pdfPath = generateReceiptPDF(receipt, order);
+            receipt.setPdfPath(pdfPath);
+            receiptRepository.save(receipt);
+            path = Paths.get(pdfPath);
         }
 
-        Path path = Paths.get(pdfPath);
         if (!Files.exists(path)) {
             throw new ResourceNotFoundException("Receipt PDF file not found on server.");
         }
@@ -453,7 +464,7 @@ public class OrderReceiptService {
             addInfoCell(infoTable, "Order #:", order.getOrderNumber());
             addInfoCell(infoTable, "Date:", receipt.getGeneratedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
             addInfoCell(infoTable, "Table:", String.valueOf(order.getTableNumber()));
-            addInfoCell(infoTable, "Customer:", order.getCustomer().getName());
+            addInfoCell(infoTable, "Customer:", order.getCustomer() != null ? order.getCustomer().getName() : "Unknown");
             addInfoCell(infoTable, "Cashier:", receipt.getGeneratedBy().getFullName());
             addInfoCell(infoTable, "Waiter:", order.getWaiter() != null ? order.getWaiter().getFullName() : "—");
             addInfoCell(infoTable, "Status:", order.getStatus().toString());
@@ -466,7 +477,7 @@ public class OrderReceiptService {
                 .setMarginTop(8).setMarginBottom(4);
             document.add(itemsTitle);
 
-            Table itemsTable = new Table(new float[]{45, 15, 20, 20});
+            Table itemsTable = new Table(new float[]{52, 12, 18, 18});
             itemsTable.setWidth(UnitValue.createPercentValue(100));
 
             Cell headerItem = new Cell().add(new Paragraph("Item").setFontSize(7).setFontColor(white).setBold());
@@ -503,15 +514,14 @@ public class OrderReceiptService {
             totalsTable.setWidth(UnitValue.createPercentValue(100));
             totalsTable.setHorizontalAlignment(HorizontalAlignment.RIGHT);
 
-            BigDecimal totalAmount = receipt.getTotalAmount();
+            BigDecimal subtotal = receipt.getTotalAmount();
             BigDecimal taxRate = BigDecimal.valueOf(0.18);
-            BigDecimal vatExclusive = totalAmount.divide(BigDecimal.ONE.add(taxRate), 2, RoundingMode.HALF_UP);
-            BigDecimal vatIncluded = totalAmount.subtract(vatExclusive);
+            BigDecimal vatAmount = subtotal.multiply(taxRate);
             BigDecimal discountAmount = receipt.getDiscountAmount();
-            BigDecimal grandTotal = totalAmount.subtract(discountAmount);
+            BigDecimal grandTotal = subtotal.add(vatAmount).subtract(discountAmount);
 
-            addTotalsCell(totalsTable, "Subtotal (VAT incl.):", String.format("%,.0f RWF", totalAmount), false);
-            addTotalsCell(totalsTable, "VAT (18% incl.):", String.format("%,.0f RWF", vatIncluded), false);
+            addTotalsCell(totalsTable, "Subtotal:", String.format("%,.0f RWF", subtotal), false);
+            addTotalsCell(totalsTable, "VAT (18%):", String.format("+,%.0f RWF", vatAmount), false);
             addTotalsCell(totalsTable, "Discount:", String.format("-%,.0f RWF", discountAmount), false);
 
             Cell totalLabel = new Cell().add(new Paragraph("TOTAL").setFontSize(10).setFontColor(emeraldDark).setBold());
